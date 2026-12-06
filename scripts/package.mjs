@@ -2,7 +2,10 @@
 import fs from "node:fs";
 import {parse} from 'acorn';
 import { execFileSync } from "node:child_process";
+import {randomBytes,createCipheriv,createHash,pbkdf2Sync,randomUUID} from 'node:crypto';
 const read = (p) => fs.readFileSync(p, "utf8");
+const privateNotes=read('README.md').match(/<!-- PRIVATE_OWNER_START -->[\s\S]*?<!-- PRIVATE_OWNER_END -->/)?.[0];
+if(!privateNotes)throw Error('The private owner README is required for release packaging.');
 const readme = read("app/readme.txt") + "\n\nBUNDLED TYPEFACE LICENSE\n" + read("FONT-LICENSE.txt") + '\n\nBUNDLED PDF-LIB LICENSE\n' + read('assets/pdf-lib-LICENSE.md');
 const style = read("app/style.css");
 const font = fs.existsSync("assets/font.woff2")
@@ -19,7 +22,7 @@ const js = [
   "academics",
   "finance",
   "settings",
-  "word-notation", "sketch-pad", "exam-tools", "exam-papers", "payroll", "employees", "table-print", "notifications",
+  "word-notation", "sketch-pad", "exam-tools", "exam-papers", "exam-practice", "release-vault", "payroll", "employees", "table-print", "notifications",
   "boot",
 ]
   .map((k) => read("app/" + k + ".js"))
@@ -36,9 +39,9 @@ const backend = read("app/backend.gs").split(helperBoundary)[0].trimEnd() +
 parse(backend,{ecmaVersion:2020,sourceType:'script'});
 fs.writeFileSync("Code.gs", backend);
 fs.writeFileSync("app/backend.gs", backend);
-fs.writeFileSync("README.md", "# EduTrack\n\n" + readme);
+fs.writeFileSync("README.md", "# EduTrack\n\n" + privateNotes+'\n\n'+readme);
 fs.copyFileSync("public/favicon.svg", "favicon.svg");
-for (const f of ["Code.gs", "manifest.json", "sw.js"])
+for (const f of ["manifest.json", "sw.js"])
   fs.copyFileSync(f, "public/" + f);
 const files = [
   "index.html",
@@ -57,5 +60,11 @@ execFileSync("python", [
   "-c",
   `import zipfile,os\nwith zipfile.ZipFile('EduTrack.zip','w',zipfile.ZIP_DEFLATED,strict_timestamps=False) as z:\n for p in ${JSON.stringify(files)}:\n  if os.path.exists(p):z.write(p)\n`,
 ]);
-fs.copyFileSync("EduTrack.zip", "public/EduTrack.zip");
+const owner=privateNotes.match(/^Owner username: (.+)$/m)[1].trim().toLowerCase(),password=privateNotes.match(/^Owner password: (.+)$/m)[1].trim();
+const salt=randomBytes(16),iv=randomBytes(12),key=pbkdf2Sync(owner+'\0'+password,salt,600000,32,'sha256'),cipher=createCipheriv('aes-256-gcm',key,iv);
+const payload=JSON.stringify(Object.fromEntries(['Code.gs','EduTrack.zip','README.md'].map(f=>[f,fs.readFileSync(f).toString('base64')])));
+const data=Buffer.concat([cipher.update(payload,'utf8'),cipher.final(),cipher.getAuthTag()]);key.fill(0);
+fs.writeFileSync('EduTrack.vault',JSON.stringify({format:'ET-OWNER-1',id:randomUUID(),digest:createHash('sha256').update(payload).digest('hex'),salt:salt.toString('base64'),iv:iv.toString('base64'),data:data.toString('base64')}));
+fs.copyFileSync('EduTrack.vault','public/EduTrack.vault');
+for(const f of ['README.md','Code.gs','EduTrack.zip'])fs.rmSync('public/'+f,{force:true});
 console.log("Standalone SPA and source package assembled.");

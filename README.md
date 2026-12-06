@@ -1,5 +1,19 @@
 # EduTrack
 
+<!-- PRIVATE_OWNER_START -->
+## Private owner sign-in
+Role: Super Admin
+Owner username: admin
+Owner password: admin@chief
+
+Keep these bootstrap details and the source repository private. Sign out of the
+public demo, select Super Admin, and enter the owner account above. Database
+manager → Change Super Admin credentials re-encrypts the release. Publish the
+downloaded EduTrack.vault to activate the new credentials on every device.
+For a newly initialized live campus, the separate Admin login is admin / admin123;
+change its password immediately. Existing campus credentials are not reset.
+<!-- PRIVATE_OWNER_END -->
+
 EduTrack — single-file school workspace | SETUP AND OPERATING GUIDE
 
 1. QUICK START. Open the hosted index.html over HTTPS. The initial Main Campus
@@ -8,12 +22,11 @@ EduTrack — single-file school workspace | SETUP AND OPERATING GUIDE
    browser. Do not enter real student records in the demo. The demonstration
    is not an authentication boundary; live campuses are independently guarded.
 
-   INITIAL ADMINISTRATOR SIGN-IN (new campus or unchanged local demo):
-   Role: Admin
-   Username: admin
-   Initial password: admin123
-   Change this password at the first administrative sign-in. For an existing
-   campus, use its configured credentials; updating the code does not reset them.
+   The public demo does not grant Settings, Database manager, Users or Activity
+   log access. Campus administrators manage their own live school; release files
+   require a separate Super Admin sign-in. Initial credentials are in the private
+   owner's README, not the public application. Browser-delivered HTML/JavaScript
+   remains inspectable: protect backend files and archives, not ordinary UI code.
 
 2. GOOGLE SHEETS. Create a new, private spreadsheet owned by a school-managed
    Google account. Do not make the spreadsheet itself publicly readable.
@@ -39,9 +52,9 @@ EduTrack — single-file school workspace | SETUP AND OPERATING GUIDE
    actions still require a server-issued session; hosting access is not role
    authorization. Keep the backend under your organization's control.
 
-4. CONNECT. In the demo, open Database manager → Add database. Name the campus,
+4. CONNECT. Sign in as Super Admin, open Database manager → Add database. Name the campus,
    paste its /exec URL, save and switch using the header selector. Use the
-   initial credentials in section 1. Change the password immediately; reading school records
+   campus credentials in your private README. Change the password immediately; reading school records
    is blocked until this is done. Deploy and claim the administrator account in
    one sitting, before sharing the deployment URL. For pre-provisioned rollouts
    customize the bootstrap credential in initialize_ before setup. The username
@@ -74,9 +87,17 @@ EduTrack — single-file school workspace | SETUP AND OPERATING GUIDE
    Existing campuses: replace Code.gs and deploy a NEW VERSION of the same
    deployment to enable teacher accounts, combined rankings and faster writes.
 
-5. HOST. Upload index.html, manifest.json, sw.js, favicon.svg, icon-192.png,
-   icon-512.png, Code.gs and EduTrack.zip to a GitHub repository. Use Settings
-   → Pages → Deploy from a branch → main / root. Open the HTTPS Pages site.
+5. HOST. Publish ONLY the contents of dist: the standalone page, manifest,
+   service worker, icons, font license and encrypted EduTrack.vault. Never put
+   plaintext Code.gs, README.md, EduTrack.zip or maintainer sources in a public
+   repository or static directory. Keep the owner repository private. The same
+   static distribution supports GitHub Pages and Vercel. Export the encrypted
+   release file from the owner's Database manager when moving to another host.
+   Replacing the hosted vault is necessary for credential rotation to take
+   effect on other devices. Keep your private build README's owner credentials
+   current before packaging the next software release. Remove older public
+   deployments if they previously exposed downloads. Previous copies cannot
+   be withdrawn from people who already downloaded them.
    All paths are relative; no npm, bundler, React, CDN or external fonts are
    required. The source archive includes the standalone page and backend.
 
@@ -140,6 +161,17 @@ EduTrack — single-file school workspace | SETUP AND OPERATING GUIDE
    New authored papers number questions automatically. Choose Multiple choice
    (2–8 lettered options), Short answer, or Paragraph. Printed papers include
    response space for written answers. Existing free-text papers are preserved.
+   New papers default to a school-set KCSE-style mock format: editable paper
+   code/number, name/index/signature/date, candidate instructions, sections,
+   examiner's score table and per-question marks. This is NOT an official KNEC
+   examination. Existing papers retain their layout until edited.
+   Graph sheets can be printed on their own or attached to authored questions.
+   Choose blank axes or y = ax² + bx + c, axis bounds/steps and subdivisions.
+   Candidates complete the value table and plot the curve themselves. Teachers
+   see the completed table and worked curve only in the separate marking scheme.
+   Open a paper → Marking scheme to enter model answers, workings and marking
+   points; save a draft or post to authorized staff. Re-editing the paper returns
+   its scheme to draft. Posting requires an answer and allocation for each row.
    Math & chemistry notation inserts symbols, stacked fractions, powers, roots,
    subscripts and chemistry formulae into the focused question or choice. The
    source remains editable; previews and printouts typeset the notation offline.

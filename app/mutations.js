@@ -37,7 +37,7 @@ function changeData(d, action, p) {
   switch (action) {
     case 'saveEmployee':case 'generatePayslips':return employeeChange(d,action,p);
     case 'savePayslip':case 'deletePayslip':return payrollChange(d,action,p);
-    case 'saveExam':case 'deleteExam':return examChange(d,action,p);
+    case 'saveExam':case 'deleteExam':case 'saveScheme':return examChange(d,action,p);
     case "saveStudent": {
       const r = {};
       [

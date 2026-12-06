@@ -2,14 +2,12 @@
 import fs from "node:fs";
 const files = [
   "index.html",
-  "Code.gs",
+  "EduTrack.vault",
   "manifest.json",
   "sw.js",
   "favicon.svg",
   "icon-192.png",
   "icon-512.png",
-  "EduTrack.zip",
-  "README.md",
   "FONT-LICENSE.txt",
 ];
 fs.rmSync("dist", { recursive: true, force: true });

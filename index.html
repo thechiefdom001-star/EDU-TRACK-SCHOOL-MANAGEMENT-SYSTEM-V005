@@ -8,12 +8,11 @@ EduTrack — single-file school workspace | SETUP AND OPERATING GUIDE
    browser. Do not enter real student records in the demo. The demonstration
    is not an authentication boundary; live campuses are independently guarded.
 
-   INITIAL ADMINISTRATOR SIGN-IN (new campus or unchanged local demo):
-   Role: Admin
-   Username: admin
-   Initial password: admin123
-   Change this password at the first administrative sign-in. For an existing
-   campus, use its configured credentials; updating the code does not reset them.
+   The public demo does not grant Settings, Database manager, Users or Activity
+   log access. Campus administrators manage their own live school; release files
+   require a separate Super Admin sign-in. Initial credentials are in the private
+   owner's README, not the public application. Browser-delivered HTML/JavaScript
+   remains inspectable: protect backend files and archives, not ordinary UI code.
 
 2. GOOGLE SHEETS. Create a new, private spreadsheet owned by a school-managed
    Google account. Do not make the spreadsheet itself publicly readable.
@@ -39,9 +38,9 @@ EduTrack — single-file school workspace | SETUP AND OPERATING GUIDE
    actions still require a server-issued session; hosting access is not role
    authorization. Keep the backend under your organization's control.
 
-4. CONNECT. In the demo, open Database manager → Add database. Name the campus,
+4. CONNECT. Sign in as Super Admin, open Database manager → Add database. Name the campus,
    paste its /exec URL, save and switch using the header selector. Use the
-   initial credentials in section 1. Change the password immediately; reading school records
+   campus credentials in your private README. Change the password immediately; reading school records
    is blocked until this is done. Deploy and claim the administrator account in
    one sitting, before sharing the deployment URL. For pre-provisioned rollouts
    customize the bootstrap credential in initialize_ before setup. The username
@@ -74,9 +73,17 @@ EduTrack — single-file school workspace | SETUP AND OPERATING GUIDE
    Existing campuses: replace Code.gs and deploy a NEW VERSION of the same
    deployment to enable teacher accounts, combined rankings and faster writes.
 
-5. HOST. Upload index.html, manifest.json, sw.js, favicon.svg, icon-192.png,
-   icon-512.png, Code.gs and EduTrack.zip to a GitHub repository. Use Settings
-   → Pages → Deploy from a branch → main / root. Open the HTTPS Pages site.
+5. HOST. Publish ONLY the contents of dist: the standalone page, manifest,
+   service worker, icons, font license and encrypted EduTrack.vault. Never put
+   plaintext Code.gs, README.md, EduTrack.zip or maintainer sources in a public
+   repository or static directory. Keep the owner repository private. The same
+   static distribution supports GitHub Pages and Vercel. Export the encrypted
+   release file from the owner's Database manager when moving to another host.
+   Replacing the hosted vault is necessary for credential rotation to take
+   effect on other devices. Keep your private build README's owner credentials
+   current before packaging the next software release. Remove older public
+   deployments if they previously exposed downloads. Previous copies cannot
+   be withdrawn from people who already downloaded them.
    All paths are relative; no npm, bundler, React, CDN or external fonts are
    required. The source archive includes the standalone page and backend.
 
@@ -140,6 +147,17 @@ EduTrack — single-file school workspace | SETUP AND OPERATING GUIDE
    New authored papers number questions automatically. Choose Multiple choice
    (2–8 lettered options), Short answer, or Paragraph. Printed papers include
    response space for written answers. Existing free-text papers are preserved.
+   New papers default to a school-set KCSE-style mock format: editable paper
+   code/number, name/index/signature/date, candidate instructions, sections,
+   examiner's score table and per-question marks. This is NOT an official KNEC
+   examination. Existing papers retain their layout until edited.
+   Graph sheets can be printed on their own or attached to authored questions.
+   Choose blank axes or y = ax² + bx + c, axis bounds/steps and subdivisions.
+   Candidates complete the value table and plot the curve themselves. Teachers
+   see the completed table and worked curve only in the separate marking scheme.
+   Open a paper → Marking scheme to enter model answers, workings and marking
+   points; save a draft or post to authorized staff. Re-editing the paper returns
+   its scheme to draft. Posting requires an answer and allocation for each row.
    Math & chemistry notation inserts symbols, stacked fractions, powers, roots,
    subscripts and chemistry formulae into the focused question or choice. The
    source remains editable; previews and printouts typeset the notation offline.
@@ -2551,6 +2569,9 @@ body.dark {
 @media print{.question-diagram svg{max-height:120mm;max-width:100%;print-color-adjust:exact}.math-fraction,.math-root,.chem-formula{break-inside:avoid}.school-document-footer{margin-top:8mm}}
 .choice-row{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px}.choice-row input{flex:1;min-width:0}.choice-row span{font-weight:700}
 .paper-question{margin:18px 0;break-inside:avoid}.paper-options{margin:6px 0 0 16px}.answer-rule{height:22px;border-bottom:1px dotted #87909c;margin:0 4px 0 18px}
+.question-paper-settings{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}.question-paper-settings>.checkline{margin:12px 0}.graph-live{margin:14px auto 2px;max-width:410px}.plot-sheet{margin:12px 0;break-inside:avoid}.graph-paper{display:block;width:100%;max-height:155mm;margin:8px auto}.plot-sheet figcaption{font-size:12px;margin-bottom:8px}.plot-sheet small{display:block;text-align:center;color:var(--sub);font-size:10px}.plot-values{border-collapse:collapse;width:100%;table-layout:fixed}.plot-values td{text-align:center;border:1px solid #7f8997;padding:4px 2px;font-size:10px}.kcse-cover{color:var(--ink);font-family:Georgia,serif}.kcse-banner,.kcse-end,.kcse-section{text-align:center;font-weight:700;letter-spacing:.8px}.kcse-banner{font-size:16px;padding:10px;border-block:2px solid currentColor;margin-bottom:16px}.candidate-fields{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:16px 0}.candidate-fields p{overflow-wrap:anywhere}.examiner-box th,.examiner-box td{border:1px solid #6d7680;text-align:center}.kcse-cover small{display:block;font-size:10px;text-align:center;margin:12px 0}.question-marks{float:right;margin-left:7px;font-size:11px;font-style:italic}.scheme-answer{padding:12px 0;border-bottom:1px solid var(--line)}.scheme-answer>b{font-size:11px}.kcse-end{font-size:10px;margin-top:20px}.diagram-stage{overscroll-behavior:contain;-webkit-user-select:none}.diagram-stage svg{shape-rendering:geometricPrecision}
+@media(max-width:640px){.candidate-fields{grid-template-columns:1fr}.plot-values td{font-size:9px}}
+@media print{.kcse-cover,.graph-book-leaf:not(:last-child){break-after:page}.kcse-section{break-after:avoid}.graph-paper{max-height:160mm;print-color-adjust:exact}.plot-values td{font-size:8pt}.exam-question-flow .graph-paper{max-height:105mm}.candidate-fields{grid-template-columns:1fr 1fr}.scheme-answer{break-inside:avoid}}
 .school-timetable th span{white-space:nowrap}.school-timetable small{display:block;font-size:10px;font-weight:400;color:var(--sub);margin-top:3px}
 .school-timetable .day-start td{border-top:2px solid var(--line)}.school-timetable .tt-break{background:var(--soft);font-size:10px;color:var(--sub);text-align:center}.school-timetable td{vertical-align:middle}
 .bell-slot{display:grid;grid-template-columns:minmax(90px,1.5fr) 1fr 1fr auto;align-items:end;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.bell-slot input{width:100%}
@@ -2699,7 +2720,7 @@ function checkAssignments(rows,db){
     const key=JSON.stringify(a);if(!seen.has(key)){result.push(a);seen.add(key)}
   }return result;
 }
-function allowStaffWrite(role,action){return role==='Admin'||(role==='Teacher'&&['saveMarks','deleteMarks','saveExam','deleteExam'].includes(action))||(role===CLERK&&['savePayment','savePayslip','deletePayslip','generatePayslips'].includes(action))}
+function allowStaffWrite(role,action){return role==='Admin'||(role==='Teacher'&&['saveMarks','deleteMarks','saveExam','deleteExam','saveScheme'].includes(action))||(role===CLERK&&['savePayment','savePayslip','deletePayslip','generatePayslips'].includes(action))}
 function checkTeacherMarks(db,assignments,action,p){
   insist(['saveMarks','deleteMarks'].includes(action)&&Array.isArray(p.rows)&&p.rows.length>0,'Teacher access is limited to assigned results.');
   const students=new Map(db.students.map(s=>[s.id,s]));
@@ -3136,7 +3157,7 @@ function changeData(d, action, p) {
   switch (action) {
     case 'saveEmployee':case 'generatePayslips':return employeeChange(d,action,p);
     case 'savePayslip':case 'deletePayslip':return payrollChange(d,action,p);
-    case 'saveExam':case 'deleteExam':return examChange(d,action,p);
+    case 'saveExam':case 'deleteExam':case 'saveScheme':return examChange(d,action,p);
     case "saveStudent": {
       const r = {};
       [
@@ -3547,9 +3568,21 @@ function employeeChange(d,action,p){
 }
 function examChange(d,action,p){
   if (!d.exams) d.exams = [];
+  const previous=d.exams.find(x=>x.id===p.id);
+  if(action==='saveScheme'){
+    insist(previous,'Paper not found.');insist(+p.revision===(previous.revision||0)&&+p.expected===(previous.scheme?.version||0),'Paper or scheme changed. Reopen it before saving.');
+    insist(['draft','posted'].includes(p.state)&&Array.isArray(p.rows)&&p.rows.length>0&&p.rows.length<=150,'Enter a valid scheme.');const qs=previous.questionItems||[],ids=new Set();
+    if(qs.length)insist(p.rows.length===qs.length,'Include every question.');
+    const rows=p.rows.map((r,i)=>{const qid=text(r.qid,80),marks=+r.marks,answer=text(r.answer,5000),allocation=text(r.allocation,3000);insist(/^[\w-]{1,80}$/.test(qid)&&!ids.has(qid)&&Number.isInteger(marks)&&marks>=1&&marks<=100,'Invalid question reference or marks.');ids.add(qid);if(qs.length)insist(qid===(qs[i].qid||'q'+i)&&marks===(qs[i].maxMarks||1),'Scheme must match the saved paper.');if(p.state==='posted')insist(answer&&allocation,'Complete the answer and mark allocation for question '+(i+1)+' before posting.');return {qid,marks,answer,allocation}});
+    if(!qs.length&&previous.totalMarks&&p.state==='posted')insist(rows.reduce((a,r)=>a+r.marks,0)===previous.totalMarks,'Scheme total must equal the paper’s total marks.');
+    const record={...previous,scheme:{state:p.state,rows,author:text(p.author||'Teaching staff'),updated:new Date().toISOString(),version:(previous.scheme?.version||0)+1}};insist(JSON.stringify(record).length<=1850000,'Reduce the size of the paper or scheme.');mergeRow(d.exams,record);return ['exams'];
+  }
   if(action==='deleteExam'){insist(d.exams.some(x=>x.id===p.id),'Exam paper not found.');d.exams=d.exams.filter(x=>x.id!==p.id);return ['exams']}
   const r={};for(const k of ['id','title','grade','subject','pathway','description','date','time','instructions','questions','fileName','mode'])r[k]=text(p[k],k==='questions'?60000:k==='instructions'||k==='description'?3000:180);
   r.duration=+p.duration;r.term=+p.term;r.year=+p.year;r.attachment=String(p.attachment||'');
+  r.paperStyle=p.paperStyle==='kcse'?'kcse':'standard';r.paperCode=text(p.paperCode,35);r.paperNo=Number(p.paperNo||1);r.totalMarks=Number(p.totalMarks||0);r.revision=(previous?.revision||0)+1;
+  insist(Number.isInteger(r.paperNo)&&r.paperNo>=1&&r.paperNo<=9&&Number.isInteger(r.totalMarks)&&r.totalMarks>=0&&r.totalMarks<=15000,'Invalid paper number or marks.');
+  if(previous?.scheme)r.scheme={...previous.scheme,state:'draft'};
   r.columns=r.mode==='write'?Number(p.columns??1):1;insist([1,2].includes(r.columns),'Select one or two paper columns.');r.columnRule=r.columns===2&&p.columnRule===true;
   insist(/^[\w-]{1,80}$/.test(r.id)&&r.title.length>1,'Give the exam paper a title.');
   insist(subjectFits(d.subjects.find(s=>s.id===r.subject),r.grade,r.pathway,d.settings),'Choose a valid class, pathway and subject.');
@@ -3562,7 +3595,8 @@ function examChange(d,action,p){
       r.questionItems=p.questionItems.map((q,i)=>{insist(q&&['Multiple choice','Short answer','Paragraph'].includes(q.type),'Invalid question type.');
         const prompt=text(q.prompt,6000);insist(prompt,'Enter the prompt for question '+(i+1)+'.');let options=[];
         if(q.type==='Multiple choice'){insist(Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=8,'Question '+(i+1)+' needs 2–8 choices.');options=q.options.map(v=>text(v,800));insist(options.every(Boolean)&&new Set(options.map(v=>v.toLowerCase())).size===options.length,'Give each choice a distinct, non-empty answer.');}
-        const item={type:q.type,prompt,options};if(q.diagram)item.diagram=validatedDiagram(q.diagram);return item;});
+        const item={type:q.type,prompt,options,qid:text(q.qid||'q'+i,80),maxMarks:Number(q.maxMarks??1),section:text(q.section||'A',1)};insist(/^[\w-]{1,80}$/.test(item.qid)&&Number.isInteger(item.maxMarks)&&item.maxMarks>=1&&item.maxMarks<=100&&['A','B','C','D'].includes(item.section),'Invalid question ID, marks or section.');if(q.diagram)item.diagram=validatedDiagram(q.diagram);if(q.graph)item.graph=checkedGraph(q.graph);return item;});
+      insist(new Set(r.questionItems.map(q=>q.qid)).size===r.questionItems.length,'Duplicate question IDs.');r.totalMarks=r.questionItems.reduce((a,q)=>a+q.maxMarks,0);
       r.questions=r.questionItems.map((q,i)=>`${i+1}. ${q.prompt}${q.options.map((v,j)=>'\n'+String.fromCharCode(65+j)+'. '+v).join('')}`).join('\n\n');insist(r.questions.length<=60000,'Question paper exceeds 60,000 characters.');
     }
     insist(r.mode==='write'&&r.questions,'Write the questions or upload a paper.');r.attachment='';r.fileName='';
@@ -3583,8 +3617,9 @@ function validatedDiagram(d){
   insist(Number.isFinite(layout.width)&&layout.width>=20&&layout.width<=100&&Number.isFinite(layout.left)&&layout.left>=0&&layout.left+layout.width<=100.00001&&Number.isFinite(layout.top)&&layout.top>=0&&layout.top<=40&&['beforePrompt','afterPrompt','afterAnswer'].includes(layout.placement),'Figure position or size is outside the column.');
   return {image:d.image,width:d.width,height:d.height,caption:text(d.caption,160),marks,layout,paperMargin,strokes};
 }
+function checkedGraph(input){const g={kind:input.kind};insist(['blank','quadratic'].includes(g.kind),'Select a graph sheet type.');for(const k of ['a','b','c','xMin','xMax','xStep','yMin','yMax','yStep','minor']){g[k]=Number(input[k]);insist(Number.isFinite(g[k])&&Math.abs(g[k])<=10000,'Invalid graph setting: '+k)}insist(g.kind!=='quadratic'||g.a!==0,'A quadratic requires a nonzero coefficient a.');insist([2,5,10].includes(g.minor),'Invalid grid subdivisions.');for(const axis of ['x','y']){const step=g[axis+'Step'],n=(g[axis+'Max']-g[axis+'Min'])/step;insist(step>0&&n>=2&&n<=24&&Math.abs(Math.round(n)-n)<1e-7,'Choose 2–24 whole major divisions on the '+axis+' axis.')}return g}
 function teacherExamAllowed(assignments,exam){return !!exam && assignments.some(a=>a.grade===exam.grade&&a.subject===exam.subject&&(a.pathway||'')===(exam.pathway||''))}
-function checkExamWrite(d,assignments,action,p){const old=(d.exams||[]).find(x=>x.id===p.id);insist((!old||teacherExamAllowed(assignments,old))&&(action==='deleteExam'?!!old:teacherExamAllowed(assignments,p)),'This exam is outside your teaching assignments.');}
+function checkExamWrite(d,assignments,action,p){const old=(d.exams||[]).find(x=>x.id===p.id);insist((!old||teacherExamAllowed(assignments,old))&&(['deleteExam','saveScheme'].includes(action)?!!old:teacherExamAllowed(assignments,p)),'This exam is outside your teaching assignments.');}
 
 /* Original vector artwork, no external assets. */
 const paths = {
@@ -3738,7 +3773,7 @@ function openSharedCampus() {
   history.replaceState(null,'',location.pathname+location.search+'#dashboard');
 }
 const B = (label, cmd, arg = null, cls = "btn", ic = "") =>
-  `<button type="button" class="${cls}" data-act="${E(cmd)}" data-arg="${E(JSON.stringify(arg))}">${ic ? icon(ic, 15) : ""}${label}</button>`;
+  cmd==='go' && reservedPages.includes(arg) && !manageAccess() ? '' : `<button type="button" class="${cls}" data-act="${E(cmd)}" data-arg="${E(JSON.stringify(arg))}">${ic ? icon(ic, 15) : ""}${label}</button>`;
 const opt = (items, value) =>
   items
     .map((o) => {
@@ -3851,6 +3886,7 @@ const UI = {
   },
   refresh() {
     if (!db || !session) return;
+    if(!allowed(page)){page='dashboard';view={};history.replaceState(null,'','#dashboard')}
     const main = $("#workspace");
     if (main) {main.innerHTML = (pages[page] || pages.dashboard)();attachTablePrints(main)}
     updateNoticeBadge();
@@ -3862,6 +3898,8 @@ const UI = {
       return;
     }
     $("#root").innerHTML = shell();
+    if(!manageAccess())$('#campus-switch option[value="_manage"]')?.remove();
+    if(isDemo()&&admin())$('.side-bottom small').textContent=ownerVault.unlocked()?'Super Admin':'Public demo';
     $('.footnote > span:first-child').innerHTML = icon('cap',13)+' '+E(schoolFooterText(db.settings));
     if (db.settings.logo) $('.campus-select > .ico').outerHTML = schoolLogo();
     syncInstallerLogo(db.settings.logo).catch(() => {});
@@ -3989,6 +4027,7 @@ const API = {
     });
   },
   async save(action, p) {
+    if(['saveSettings','addTeacher','addClerk','assignTeacher','removeTeacher','saveDbList','resetPassword'].includes(action)&&!manageAccess())throw Error('Administrator sign-in required.');
     if (!allowStaffWrite(session?.role,action)) throw Error("This action is outside your account permissions.");
     if (!session || session.expiry < Date.now()) {
       Auth.logout();
@@ -3999,12 +4038,13 @@ const API = {
       if(!admin()){
         const account=store.get('demoTeachers',[]).find(x=>x.id===session.teacherId && (x.role||'Teacher')===session.role);
         insist(account,'Staff access has been revoked.');
-        if(session.role==='Teacher')(['saveExam','deleteExam'].includes(action)?checkExamWrite:checkTeacherMarks)(db,account.assignments||[],action,p);
+        if(session.role==='Teacher')(['saveExam','deleteExam','saveScheme'].includes(action)?checkExamWrite:checkTeacherMarks)(db,account.assignments||[],action,p);
         if(session.role===CLERK)p.receivedBy=session.name;
       }
       // Copy only collections being edited; validation failures never modify the visible snapshot.
       const editKeys={saveStudent:['students'],savePathway:['students'],deleteStudent:['students','marks'],saveSubject:['subjects'],deleteSubject:['subjects'],savePayment:['payments'],saveMarks:['marks'],deleteMarks:['marks'],saveEvent:['events'],deleteEvent:['events'],saveTimetable:['timetable']};
-      Object.assign(editKeys,{saveExam:['exams'],deleteExam:['exams'],savePayslip:['payroll'],deletePayslip:['payroll'],saveEmployee:['employees'],generatePayslips:['payroll']});
+      Object.assign(editKeys,{saveExam:['exams'],deleteExam:['exams'],saveScheme:['exams'],savePayslip:['payroll'],deletePayslip:['payroll'],saveEmployee:['employees'],generatePayslips:['payroll']});
+      if(action==='saveScheme')p.author=session.name;
       for(const k of editKeys[action]||[]) draft[k]=(db[k]||[]).slice();
       {
         changeData(draft, action, p);
@@ -4037,7 +4077,8 @@ async function loadData() {
     db = makeSeed(486, store.get("demoYear", new Date().getFullYear()),seedDate);
     for (const r of store.get("changes", [])) changeData(db, r.action, r.p);
     db.users.push(...store.get('demoTeachers',[]).map(({id,name,username,role='Teacher',assignments=[]})=>({id,name,username,role,assignments})));
-    if(admin()) db.activities=store.get('activities',[]);
+    if(manageAccess()) db.activities=store.get('activities',[]);
+    else if(admin()) {db.users=[];db.activities=[];}
     if (['Teacher',CLERK].includes(session.role)) {
       const staff=db.users.find(x=>x.id===session.teacherId && x.role===session.role);insist(staff,'Staff access has been revoked.');
       db=session.role==='Teacher'?teacherView(db,staff.assignments):clerkView(db);
@@ -4072,6 +4113,7 @@ async function loadData() {
 }
 const Auth = {
   clear() {
+    ownerVault.clear();
     store.del("session:" + activeId);
     $('#print-root').replaceChildren();
     UI.close(true);
@@ -4080,6 +4122,7 @@ const Auth = {
   },
   async start() {
     openSharedCampus();
+    if(isDemo()&&session?.owner&&!ownerVault.unlocked()){Auth.clear();Auth.screen();return}
     if (!session && isDemo() && !store.get("signedOut", false)) {
       session = {
         role: "Admin",
@@ -4130,9 +4173,10 @@ const Auth = {
       )}${selectField("Sign in as", "role", ["Admin", "Teacher", "Student", "Parent"], "Admin")}${field("Username", "username", "", "text", 'required autocomplete="username"')}${field("Password", "password", "", "password", 'required autocomplete="current-password"')}<div class="form-error" role="alert"></div><button class="btn primary">Sign in ${icon("arrow", 15)}</button></form>${isDemo() ? `<div class="info-box section-gap">${icon("info", 16)}<span>Demo student or parent: <b>Amara Mwangi / GA-1001</b></span></div>` : `<p class="sub section-gap">${E(c?.name)} · Google Sheets database<br>Use only a sign-in link supplied by your school.</p>`}${B("Open demo workspace", "demo", "", "btn")}</div></main>`;
     const f = $("#loginform");
     f.role.add(new Option(CLERK,CLERK),2);
+    f.role.add(new Option('Super Admin','Super Admin'));if(isDemo()){f.role.querySelector('option[value="Admin"]').remove();f.role.value='Super Admin'}
     f.campus.onchange = () => actions.switchDB(f.campus.value);
     f.role.onchange = () => {
-      const a = ['Admin','Teacher',CLERK].includes(f.role.value);
+      const a = ['Admin','Super Admin','Teacher',CLERK].includes(f.role.value);
       f.username.placeholder = a ? f.role.value+" username" : "Student full name";
       f.password.placeholder = a ? "Password" : "Admission number";
     };
@@ -4143,25 +4187,15 @@ const Auth = {
       btn.textContent = "Signing in…";
       try {
         const v = Object.fromEntries(new FormData(f));
+        if(v.role==='Super Admin'){
+          const ownerSession=await ownerVault.login(v.username,v.password);activeId='demo';store.set('active',activeId);session=ownerSession;store.set('session:demo',session);store.set('signedOut',false);await loadData();UI.go('databases');return;
+        }
         if (isDemo()) {
           const data = makeSeed();
           for (const r of store.get("changes", []))
             changeData(data, r.action, r.p);
           if (v.role === "Admin") {
-            insist(
-              v.username.toLowerCase() ===
-                store.get("demoUser", "admin").toLowerCase() &&
-                (await hashBrowser(v.password)) ===
-                  (store.get("demoHash", null) ||
-                    (await hashBrowser("admin123"))),
-              "Incorrect username or password.",
-            );
-            session = {
-              role: "Admin",
-              name: data.settings.adminName,
-              token: "demo",
-              forceChange: !store.get("demoHash", null),
-            };
+            throw Error('Select your live campus for an Admin sign-in, or select Super Admin.');
           } else if (['Teacher',CLERK].includes(v.role)) {
             const t=store.get('demoTeachers',[]).find(x=>(x.role||'Teacher')===v.role && x.username===v.username.trim().toLowerCase());
             insist(t && await hashBrowser(t.salt+':'+v.password)===t.hash,'Incorrect username or password.');
@@ -4206,6 +4240,7 @@ const Auth = {
     };
   },
   password(forced = false) {
+    if(isDemo()){insist(ownerVault.unlocked(),'Super Admin sign-in required.');return actions.ownerPassword()}
     UI.dialog(
       forced
         ? "Set your administrator password"
@@ -4291,6 +4326,7 @@ const navLabel = (id) =>
   navGroups.flatMap((g) => g.items).find((x) => x[0] === id)?.[1] ||
   "Dashboard";
 function allowed(id) {
+  if(reservedPages.includes(id)&&!manageAccess())return false;
   return (
     !!session &&
     navGroups.some((g) => g.items.some((x) => x[0] === id)) &&
@@ -4358,6 +4394,7 @@ Object.assign(actions, {
       `<div class="row"><span class="avatar profile-large">${E(initials(session.name))}</span><div><h3>${E(admin() ? db.settings.adminName : session.name)}</h3><p class="sub">${E(session.role)} · ${E(campus().name)}</p></div></div><div class="btn-row section-gap">${admin() ? B("Settings", "go", "settings", "btn", "settings") : ""}${B("Install app", "install", null, "btn", "download")}${B("Sign out", "signout", null, "btn", "logout")}</div>`,
     ),
   async demo() {
+    ownerVault.clear();
     activeId = "demo";
     store.set("active", "demo");
     session = {
@@ -4377,6 +4414,7 @@ Object.assign(actions, {
     }
     if (!campuses.some((c) => c.id === id)) return;
     if (dirty && !confirm("Discard unsaved marks and switch campus?")) return;
+    ownerVault.clear();
     dirty = false;
     UI.close(true);
     activeId = id;
@@ -4405,6 +4443,7 @@ document.addEventListener("click", async (e) => {
   if (!x) return;
   try {
     const a = x.dataset.act;
+    if(['password','settingsTab','bankAdd','bankRemove','addFeeItem','dbForm','removeDB','schoolLinks','addStaff','assignTeacher','removeTeacher','refreshActivity'].includes(a)&&!manageAccess())throw Error('Administrator sign-in required.');
     await actions[a]?.(x.dataset.arg ? JSON.parse(x.dataset.arg) : null, x);
   } catch (err) {
     UI.toast(err.message || "Action failed.", true);
@@ -4691,7 +4730,7 @@ document.addEventListener("change", (e) => {
 function auditTable(rows){return rows.length?table(['When','Staff member','Role','Activity'],rows.map(r=>tr([E(new Date(r.time).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'})),E(r.actor),`<span class="tag">${E(r.role)}</span>`,E(r.detail)]))):empty('No activities yet','Staff sign-ins, access and saved changes will appear here.');}
 function recentActivity(){return `<section class="card section-gap"><div class="card-heading table-head"><div><h2>Recent activities</h2><p>Latest recorded campus activity</p></div>${B('View all '+icon('arrow',12),'go','activity','textbtn')}</div>${auditTable((db.activities||[]).slice(0,5))}</section>`;}
 const dashboardContent=pages.dashboard;
-pages.dashboard=()=>dashboardContent()+(admin()?recentActivity():'');
+pages.dashboard=()=>dashboardContent()+(manageAccess()?recentActivity():'');
 pages.activity=()=>{const logs=(db.activities||[]).filter(r=>(!view.role||r.role===view.role)&&(!view.q||[r.actor,r.detail].join(' ').toLowerCase().includes(view.q.toLowerCase())));return title('Activity log','A time-stamped record of school access and changes.',B('Refresh log','refreshActivity',null,'btn','clock'))+`<section class="card"><div class="toolbar">${searchControl('Search staff or activity…')}${filterSelect('role',[['','All staff'],'Teacher',CLERK,'Admin'],view.role,'Staff role')}</div>${auditTable(pageSlice(logs))}${pagination(logs.length)}</section>`};
 actions.refreshActivity=async()=>{if(!admin())return;db.activities=isDemo()?store.get('activities',[]):await API.request('getActivities');UI.refresh()};
 
@@ -5442,6 +5481,7 @@ const Print = {
     let rules=$('#school-page-footer-rules');if(!rules){rules=document.createElement('style');rules.id='school-page-footer-rules';rules.media='print';document.head.append(rules)}
     const footerCSS=Array.from(schoolFooterText(db.settings),c=>'\\'+c.codePointAt(0).toString(16)+' ').join('');
     rules.textContent=`@page{@bottom-center{content:"${footerCSS}";width:100%;font:8pt/1.3 Arial,sans-serif;color:#384658;white-space:pre-wrap;text-align:center;vertical-align:top;margin-top:3mm;padding-top:1.3mm;border-top:.25mm solid #87919d;}}`;
+    if($('.kcse-cover',root))rules.textContent+=`@page{@bottom-right{content:counter(page) " / " counter(pages);font:8pt Arial;text-align:right;}}`;
     if(!rules.sheet?.cssRules[0]?.cssRules?.length){root.insertAdjacentHTML('afterbegin',Print.footer());root.firstElementChild.classList.add('a4-running-footer');root.firstElementChild.style.bottom='0'}
     await prepareDiagramPrint(root);
     await Promise.all($$("img", root).map(img => img.decode ? img.decode().catch(() => {}) : undefined));
@@ -5981,7 +6021,7 @@ pages.databases = () =>
     "Connect school campuses and switch between their independent records.",
     (campuses.some(c=>c.url)?B('Share school access','schoolLinks',null,'btn','school'):'')+B("Add database", "dbForm", null, "btn primary", "plus"),
   ) +
-  `<div class="card"><div class="table-head"><h2>Campus databases</h2><p class="sub">Connections are saved privately in this browser.</p></div>${campuses.map((c) => `<div class="db-card"><div class="row"><span class="iconbox ${c.id === "demo" ? "yellow" : "purple"}">${icon(c.id === "demo" ? "school" : "db")}</span><div><h3>${E(c.name)} ${c.id === activeId ? '<span class="tag active">Active</span>' : ""}</h3><small>${c.id === "demo" ? "Local demonstration · Sample records only" : E(c.url)}</small></div></div><div class="btn-row">${c.id !== activeId ? B("Switch campus", "switchDB", c.id, "btn") : ""}${c.id !== "demo" ? B("Edit", "dbForm", c.id, "btn", "edit") : ""}</div></div>`).join("")}</div><section class="card card-pad section-gap"><div class="row"><span class="iconbox green">${icon("layers")}</span><h2>Connect Google Sheets</h2></div><ol class="help-text"><li>Create a private Google Sheet. Open <b>Extensions → Apps Script</b>.</li><li>Download <b>Code.gs</b> below and paste its entire contents into the script editor.</li><li>Save, run <b>setupEduTrack</b> once, and authorize access to your spreadsheet.</li><li>Choose <b>Deploy → New deployment → Web app</b>. Execute as <b>Me</b>, access <b>Anyone</b>.</li><li>Copy the deployed <b>/exec</b> URL and use <b>Add database</b>.</li><li>Switch to the campus and use the first-login details in <a href="./README.md" download><u>README.md</u></a>. Set a new password immediately.</li></ol><div class="btn-row"><a class="filelink" href="./Code.gs" download>${icon("download", 15)} Apps Script backend</a><a class="filelink" href="./EduTrack.zip" download>${icon("download", 15)} Complete source package</a></div></section><div class="info-box section-gap">${icon("shield", 16)}<span>Only connect deployments you control. JSONP is optional for read requests and executes trusted deployment code. Login and changes always use HTTPS POST.</span></div>`;
+  `<div class="card"><div class="table-head"><h2>Campus databases</h2><p class="sub">Connections are saved privately in this browser.</p></div>${campuses.map((c) => `<div class="db-card"><div class="row"><span class="iconbox ${c.id === "demo" ? "yellow" : "purple"}">${icon(c.id === "demo" ? "school" : "db")}</span><div><h3>${E(c.name)} ${c.id === activeId ? '<span class="tag active">Active</span>' : ""}</h3><small>${c.id === "demo" ? "Local demonstration · Sample records only" : E(c.url)}</small></div></div><div class="btn-row">${c.id !== activeId ? B("Switch campus", "switchDB", c.id, "btn") : ""}${c.id !== "demo" ? B("Edit", "dbForm", c.id, "btn", "edit") : ""}</div></div>`).join("")}</div><section class="card card-pad section-gap"><h2>Connect Google Sheets</h2><ol class="help-text"><li>Use a private spreadsheet and the backend supplied by your Super Admin.</li><li>In Extensions → Apps Script, paste the complete backend and run <b>setupEduTrack</b> once.</li><li>Deploy a web app, executing as the owner with access set to Anyone.</li><li>Add the deployment’s <b>/exec</b> URL and sign in with your campus administrator credentials.</li></ol></section>${ownerDownloads()}<div class="info-box section-gap">${icon("shield", 16)}<span>Only connect deployments you control. Application access and private release access are separate.</span></div>`;
 actions.dbForm = (id) => {
   const c = campuses.find((x) => x.id === id) || { id: uid() };
   UI.dialog(
@@ -6102,18 +6142,19 @@ function bindSketchPad(stage,d,point,ink,redraw,dirty){
  undo.onclick=()=>{if(!past.length||live)return;const a=past.pop();d.strokes=a.before.slice();future.push(a);changed();hint.textContent='Last drawing edit undone.'};
  redo.onclick=()=>{if(!future.length||live)return;const a=future.pop();d.strokes=a.after.slice();past.push(a);changed();hint.textContent='Drawing edit restored.'};
  mode.onchange=()=>{redraw();stage.dataset.inkMode=mode.value;hint.textContent=mode.value==='pen'?'Draw on the picture or white margin. Ink colour and line weight are set below.':mode.value==='eraser'?'Tap a pen stroke to erase it. Labels and the original image are not erased.':'Drag a label or its target freely across the picture edge onto the white paper.'};
- const W=800,H=W*d.height/d.width,coord=e=>{const p=point(e);return [+p.x.toFixed(4),+p.y.toFixed(4)]};
+ const W=800,H=W*d.height/d.width;let frame=0;
  const stop=e=>{e.preventDefault();e.stopImmediatePropagation()};
- function sample(e){const p=coord(e),prev=live.stroke.points[live.stroke.points.length-1];if(!prev||Math.hypot((p[0]-prev[0])*W,(p[1]-prev[1])*H)>1.2)live.stroke.points.push(p);if(live.stroke.points.length>800)live.stroke.points=live.stroke.points.filter((_,i)=>i%2===0)}
+ function sample(e,final=false){const p=live.map(e),points=live.stroke.points,prev=points[points.length-1],dt=Math.max(1,Math.min(50,e.timeStamp-live.time));live.time=e.timeStamp;const alpha=final||!prev?1:1-Math.exp(-dt/4);const x=prev?prev[0]+alpha*(p.x-prev[0]):p.x,y=prev?prev[1]+alpha*(p.y-prev[1]):p.y;if(!prev||final||Math.hypot((x-prev[0])*W,(y-prev[1])*H)>.55)points.push([+x.toFixed(4),+y.toFixed(4)]);if(points.length>800)live.stroke.points=points.filter((_,i)=>i%2===0||i===points.length-1)}
+ function paint(){frame=0;if(live)live.path.setAttribute('d',inkPath(live.stroke.points,W,H))}
  stage.addEventListener('pointerdown',e=>{
   if(mode.value==='annotate'||e.target.closest('[data-grip="figure"],[data-grip="resize"]')||!e.target.closest('svg'))return;
   stop(e);if(e.button!==0||live)return;
   if(mode.value==='eraser'){const hit=e.target.closest('[data-ink-index]');if(!hit){hint.textContent='Tap a coloured pen stroke to erase it.';return}const before=d.strokes.slice();d.strokes.splice(+hit.dataset.inkIndex,1);remember(before);hint.textContent='Stroke erased. Undo restores it.';return}
   if(d.strokes.length>=240){hint.textContent='This figure already has 240 strokes. Erase a stroke before drawing more.';return}
-  const stroke={...ink(),points:[]},path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('fill','none');path.setAttribute('stroke',stroke.color);path.setAttribute('stroke-width',stroke.weight);path.setAttribute('stroke-linejoin','round');path.setAttribute('stroke-linecap','round');path.setAttribute('pointer-events','none');$('svg',stage).append(path);live={id:e.pointerId,stroke,path};sample(e);path.setAttribute('d',inkPath(stroke.points,W,H));stage.setPointerCapture(e.pointerId);
+  const stroke={...ink(),points:[]},path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('fill','none');path.setAttribute('stroke',stroke.color);path.setAttribute('stroke-width',stroke.weight);path.setAttribute('stroke-linejoin','round');path.setAttribute('stroke-linecap','round');path.setAttribute('pointer-events','none');$('svg',stage).append(path);live={id:e.pointerId,stroke,path,map:point.capture(),time:e.timeStamp};sample(e);paint();stage.setPointerCapture(e.pointerId);
  },true);
- stage.addEventListener('pointermove',e=>{if(!live||e.pointerId!==live.id)return;stop(e);const batch=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const item of batch)sample(item);sample(e);live.path.setAttribute('d',inkPath(live.stroke.points,W,H))},true);
- function end(e,cancel){if(!live||e.pointerId!==live.id)return;stop(e);if(!cancel)sample(e);const stroke=live.stroke;live.path.remove();live=null;if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId);if(cancel)return;const total=d.strokes.reduce((n,s)=>n+s.points.length,0)+stroke.points.length;if(total>32000){hint.textContent='This drawing is full. Erase unused strokes before adding more ink.';return}const before=d.strokes.slice();d.strokes.push(stroke);remember(before);hint.textContent='Stroke added. Save the paper to keep your drawing.'}
+ stage.addEventListener('pointermove',e=>{if(!live||e.pointerId!==live.id)return;stop(e);const batch=e.getCoalescedEvents?e.getCoalescedEvents():[];if(batch.length)for(const item of batch)sample(item);else sample(e);if(!frame)frame=requestAnimationFrame(paint)},true);
+ function end(e,cancel){if(!live||e.pointerId!==live.id)return;stop(e);cancelAnimationFrame(frame);frame=0;if(!cancel)sample(e,true);const stroke=live.stroke;live.path.remove();live=null;if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId);if(cancel)return;const total=d.strokes.reduce((n,s)=>n+s.points.length,0)+stroke.points.length;if(total>32000){hint.textContent='This drawing is full. Erase unused strokes before adding more ink.';return}const before=d.strokes.slice();d.strokes.push(stroke);remember(before);hint.textContent='Stroke added. Save the paper to keep your drawing.'}
  stage.addEventListener('pointerup',e=>end(e,false),true);stage.addEventListener('pointercancel',e=>end(e,true),true);
 }
 
@@ -6154,15 +6195,14 @@ function inkPath(points,W,H){
  let path=`M${v[0]}`;for(let i=1;i<v.length-1;i++){const a=v[i],b=v[i+1];path+=` Q${a} ${((a[0]+b[0])/2).toFixed(2)} ${((a[1]+b[1])/2).toFixed(2)}`}return path+` L${v[v.length-1]}`;
 }
 function inkSVG(strokes,W,H,editing){return (strokes||[]).map((s,i)=>{const path=inkPath(s.points,W,H);return `<g data-ink-index="${i}"><path d="${path}" fill="none" stroke="${s.color}" stroke-width="${s.weight}" stroke-linecap="round" stroke-linejoin="round"/>${editing?`<path d="${path}" fill="none" stroke="transparent" stroke-width="${Math.max(16,s.weight+7)}"/>`:''}</g>`}).join('')}
-function diagramFigure(d,editing=false,selected=-1){
- if(!d?.image)return '';const W=800,H=W*d.height/d.width,fs=Math.min(d.paperMargin?30:21,H*.14),l=diagramLayout(d);
+function diagramMarkLayer(d,m,i,editing,selected){
+ const W=800,H=W*d.height/d.width,fs=Math.min(d.paperMargin?30:21,H*.14);
  const pad=d.paperMargin||0,X=-W*pad,Y=-H*pad,VW=W*(1+2*pad),VH=H*(1+2*pad);
- const marks=(d.marks||[]).map((m,i)=>{
    const x=m.x*W,y=m.y*H,c=m.color,w=m.weight??2,style=m.lineStyle||'straight',label=m.label||(m.kind==='label'?String(i+1):'');
-   const outside=pad>0&&(m.tx<0||m.tx>1),lineLength=outside?Math.max(4,Math.floor((pad*W-12-fs*.55)/(fs*.61))):36;
+   const lineLength=pad?Math.max(4,Math.floor((pad*W-12-fs*.55)/(fs*.61))):36;
    const lines=label.match(new RegExp('.{1,'+lineLength+'}','gu'))||[''];
    const bw=Math.min(VW-4,Math.max(fs*1.2,...lines.map(s=>Array.from(s).length*fs*.61+fs*.55))),bh=fs*(lines.length*1.15+.22);
-   const lx=diagramClamp(m.tx*W,outside&&m.tx>1?W+3:X+2,outside&&m.tx<0?-bw-3:X+VW-bw-2),ly=diagramClamp(m.ty*H,Y+fs+1,Y+VH-bh+fs-1),sx=diagramClamp(x,lx,lx+bw),sy=diagramClamp(y,ly-fs,ly-fs+bh),dx=x-sx,dy=y-sy,len=Math.max(1,Math.hypot(dx,dy)),ux=dx/len,uy=dy/len;
+   const lx=diagramClamp(m.tx*W,X+2,X+VW-bw-2),ly=diagramClamp(m.ty*H,Y+fs+1,Y+VH-bh+fs-1),sx=diagramClamp(x,lx,lx+bw),sy=diagramClamp(y,ly-fs,ly-fs+bh),dx=x-sx,dy=y-sy,len=Math.max(1,Math.hypot(dx,dy)),ux=dx/len,uy=dy/len;
    let path=`M${sx} ${sy} L${x} ${y}`;
    if(style==='curved')path=`M${sx} ${sy} Q${(sx+x)/2-uy*len*.23} ${(sy+y)/2+ux*len*.23} ${x} ${y}`;
    if(style==='wavy'){const waves=Math.min(16,Math.max(1,Math.round(len/29))),steps=waves*12;path=Array.from({length:steps+1},(_,j)=>{const t=j/steps,v=Math.sin(2*Math.PI*waves*t)*Math.min(4,len/14);return `${j?'L':'M'}${sx+dx*t-uy*v} ${sy+dy*t+ux*v}`}).join(' ')}
@@ -6171,8 +6211,11 @@ function diagramFigure(d,editing=false,selected=-1){
    const mark=m.kind==='text'?'':(m.kind==='label'||label?leader:'')+(m.kind==='ring'?`<circle cx="${x}" cy="${y}" r="${Math.min(W,H)*.04}" fill="none" stroke="${c}" stroke-width="${w}"/>`:`<circle cx="${x}" cy="${y}" r="${m.kind==='point'?4+w:w}" fill="${c}"/>`);
    const tag=label?`<g data-grip="label" data-mark="${i}"><rect x="${lx}" y="${ly-fs}" width="${bw}" height="${bh}" rx="3" fill="${m.kind==='text'?'transparent':'white'}" stroke="${m.kind==='text'?'none':c}" stroke-width="1"/><text font-family="Arial,sans-serif" font-size="${fs}" fill="${c}" ${m.kind==='text'?'stroke="white" stroke-width="2" paint-order="stroke"':''}>${lines.map((s,j)=>`<tspan x="${lx+fs*.24}" y="${ly+j*fs*1.15}" textLength="${Math.max(fs*.25,Array.from(s).length*fs*.61)}" lengthAdjust="spacingAndGlyphs">${E(s)}</tspan>`).join('')}</text></g>`:'';
    const grip=editing&&m.kind!=='text'?`<circle data-grip="target" data-mark="${i}" cx="${x}" cy="${y}" r="10" fill="transparent" stroke="${selected===i?'#6042ec':'transparent'}" stroke-dasharray="3 2" stroke-width="1.6"/>`:'';
-   return `<g><title>${E(m.kind+' '+(i+1)+': '+label)}</title>${mark}${tag}${grip}</g>`;
- }).join('');
+   return `<g data-mark-layer="${i}"><title>${E(m.kind+' '+(i+1)+': '+label)}</title>${mark}${tag}${grip}</g>`;
+}
+function diagramFigure(d,editing=false,selected=-1){
+ if(!d?.image)return '';const W=800,H=W*d.height/d.width,l=diagramLayout(d),pad=d.paperMargin||0,X=-W*pad,Y=-H*pad,VW=W*(1+2*pad),VH=H*(1+2*pad);
+ const marks=(d.marks||[]).map((m,i)=>diagramMarkLayer(d,m,i,editing,selected)).join('');
  return `<figure class="question-diagram" style="width:${l.width}%;margin-left:${l.left}%;margin-right:0;margin-top:${l.top}mm"><div class="diagram-art"><svg ${editing?'data-diagram-surface tabindex="0"':''} xmlns="http://www.w3.org/2000/svg" viewBox="${X} ${Y} ${VW} ${VH}" width="${VW}" height="${VH}" role="img" aria-label="${E(d.caption||'Question diagram')}"><image href="${E(d.image)}" x="0" y="0" width="${W}" height="${H}"/>${editing&&pad?`<rect width="${W}" height="${H}" fill="none" stroke="#cbd2d9" stroke-width="1" stroke-dasharray="5 4"/>`:''}${inkSVG(d.strokes,W,H,editing)}${marks}</svg>${editing?'<button type="button" class="figure-grip move" data-grip="figure" aria-label="Drag diagram to move">✥ Move</button><button type="button" class="figure-grip resize" data-grip="resize" aria-label="Drag to resize diagram">↘</button>':''}</div>${!editing&&d.caption?`<figcaption>${E(d.caption)}</figcaption>`:''}</figure>`;
 }
 // Some PDF print engines drop data-URI <image> children in inline SVG. Decode the
@@ -6209,10 +6252,12 @@ function questionDiagramTools(el,previous){
   function select(i){selected=i;moving=false;const m=d.marks[i];if(m){label.value=m.label;kind.value=m.kind;color.value=m.color;line.value=m.lineStyle||'straight';weight.value=m.weight??2}}
   function show(){stage.innerHTML=diagramFigure(d,true,selected);get('mark-list').innerHTML=d.marks.map((m,i)=>`<button type="button" class="btn ${selected===i?'gold':''}" data-pick-mark="${i}" aria-pressed="${selected===i}">${i+1}. ${E(m.label||m.kind)}</button>`).join('');const m=d.marks[selected];get('move-label').disabled=!m;get('move-target').disabled=!m||m.kind==='text';get('delete-mark').disabled=!m;get('precise').hidden=!m;line.disabled=kind.value!=='label';get('fig-width').value=+d.layout.width.toFixed(2);get('fig-left').value=+d.layout.left.toFixed(2);get('fig-top').value=+d.layout.top.toFixed(2);if(m)$$('[data-coordinate]',panel).forEach(e=>{e.value=+(100*m[e.dataset.coordinate]).toFixed(1);e.disabled=m.kind==='text'&&e.dataset.coordinate.length===1})}
   function place(x,y){if(moving&&selected>=0){const m=d.marks[selected];if(moving==='target'){m.x=x;m.y=y}else{m.tx=x;m.ty=y}moving=false;help.textContent='Position updated. Drag either endpoint for fine adjustments.'}else{if(d.marks.length>=30){help.textContent='Maximum 30 marks per diagram.';return}const p=props();if(p.kind==='text'&&!p.label){help.textContent='Type the part name first, then tap where it belongs.';label.focus();return}d.marks.push({...p,label:p.label||(p.kind==='label'?String(d.marks.length+1):''),x,y,tx:p.kind==='text'?x:(x<.5?-.41:1.04),ty:p.kind==='text'?y:limit(y-.035)});select(d.marks.length-1)}dirty();show()}
-  function point(ev){const s=$('svg',stage),pt=s.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const p=pt.matrixTransform(s.getScreenCTM().inverse()),img=$('image',s);return {x:limit(p.x/img.width.baseVal.value),y:limit(p.y/img.height.baseVal.value)}}
-  stage.onpointerdown=ev=>{if(ev.button!==0||!$('svg',stage))return;const grip=ev.target.closest('[data-grip]');if(!grip&&!ev.target.closest('svg'))return;ev.preventDefault();const p=point(ev);if(!moving&&grip?.hasAttribute('data-mark'))select(+grip.dataset.mark);drag={id:ev.pointerId,mode:moving?'place':grip?.dataset.grip||'place',sx:ev.clientX,sy:ev.clientY,p,layout:{...d.layout},mark:{...d.marks[selected]},width:stage.clientWidth};stage.setPointerCapture(ev.pointerId)};
-  stage.onpointermove=ev=>{if(!drag||drag.id!==ev.pointerId||drag.mode==='place')return;const g=drag,dx=ev.clientX-g.sx,dy=ev.clientY-g.sy;if(g.mode==='figure'){d.layout.left=diagramClamp(g.layout.left+100*dx/g.width,0,100-d.layout.width);d.layout.top=diagramClamp(g.layout.top+dy*25.4/96,0,40)}else if(g.mode==='resize'){d.layout.width=diagramClamp(g.layout.width+100*dx/g.width,20,100-d.layout.left)}else{const p=point(ev),m=d.marks[selected],x=g.mode==='label'?'tx':'x',y=g.mode==='label'?'ty':'y';m[x]=limit(g.mark[x]+p.x-g.p.x);m[y]=limit(g.mark[y]+p.y-g.p.y)}dirty();show()};
-  stage.onpointerup=ev=>{if(!drag||drag.id!==ev.pointerId)return;const g=drag;drag=null;if(stage.hasPointerCapture(ev.pointerId))stage.releasePointerCapture(ev.pointerId);if(g.mode==='place'&&Math.hypot(ev.clientX-g.sx,ev.clientY-g.sy)<8){const p=point(ev);place(p.x,p.y)}else show()};stage.onpointercancel=()=>{drag=null};
+  function point(ev){return point.capture()(ev)}
+  point.capture=()=>{const svg=$('svg',stage),a=svg.getScreenCTM().inverse(),w=800,h=w*d.height/d.width;return e=>({x:limit((a.a*e.clientX+a.c*e.clientY+a.e)/w),y:limit((a.b*e.clientX+a.d*e.clientY+a.f)/h)})};
+  let dragFrame=0;function paintDrag(){dragFrame=0;if(!drag)return;if(drag.mode==='figure'||drag.mode==='resize'){const f=$('figure',stage);f.style.width=d.layout.width+'%';f.style.marginLeft=d.layout.left+'%';f.style.marginTop=d.layout.top+'mm'}else if(selected>=0){const layer=$(`[data-mark-layer="${selected}"]`,stage);if(layer)layer.outerHTML=diagramMarkLayer(d,d.marks[selected],selected,true,selected)}}
+  stage.onpointerdown=ev=>{if(drag||ev.button!==0||!$('svg',stage))return;const grip=ev.target.closest('[data-grip]');if(!grip&&!ev.target.closest('svg'))return;ev.preventDefault();const map=point.capture(),p=map(ev);if(!moving&&grip?.hasAttribute('data-mark'))select(+grip.dataset.mark);drag={id:ev.pointerId,mode:moving?'place':grip?.dataset.grip||'place',sx:ev.clientX,sy:ev.clientY,p,map,layout:{...d.layout},mark:{...d.marks[selected]},width:stage.clientWidth};stage.setPointerCapture(ev.pointerId)};
+  stage.onpointermove=ev=>{if(!drag||drag.id!==ev.pointerId||drag.mode==='place')return;const g=drag,dx=ev.clientX-g.sx,dy=ev.clientY-g.sy;if(g.mode==='figure'){d.layout.left=diagramClamp(g.layout.left+100*dx/g.width,0,100-d.layout.width);d.layout.top=diagramClamp(g.layout.top+dy*25.4/96,0,40)}else if(g.mode==='resize'){d.layout.width=diagramClamp(g.layout.width+100*dx/g.width,20,100-d.layout.left)}else{const p=g.map(ev),m=d.marks[selected],x=g.mode==='label'?'tx':'x',y=g.mode==='label'?'ty':'y';m[x]=limit(g.mark[x]+p.x-g.p.x);m[y]=limit(g.mark[y]+p.y-g.p.y)}dirty();if(!dragFrame)dragFrame=requestAnimationFrame(paintDrag)};
+  stage.onpointerup=ev=>{if(!drag||drag.id!==ev.pointerId)return;const g=drag;if(g.mode!=='place')stage.onpointermove(ev);cancelAnimationFrame(dragFrame);dragFrame=0;drag=null;if(stage.hasPointerCapture(ev.pointerId))stage.releasePointerCapture(ev.pointerId);if(g.mode==='place'&&Math.hypot(ev.clientX-g.sx,ev.clientY-g.sy)<8){const p=g.map(ev);place(p.x,p.y)}else show()};stage.onpointercancel=()=>{cancelAnimationFrame(dragFrame);dragFrame=0;drag=null;show()};
   get('fig-width').onchange=e=>{d.layout.width=diagramClamp(+e.target.value,20,100);d.layout.left=Math.min(d.layout.left,100-d.layout.width);dirty();show()};get('fig-left').onchange=e=>{d.layout.left=diagramClamp(+e.target.value,0,100-d.layout.width);dirty();show()};get('fig-top').onchange=e=>{d.layout.top=diagramClamp(+e.target.value,0,40);dirty();show()};get('fig-place').onchange=e=>{d.layout.placement=e.target.value;dirty()};
   get('center-mark').onclick=()=>place(.5,.5);get('caption').oninput=e=>{d.caption=e.target.value;dirty()};get('mark-list').onclick=ev=>{const b=ev.target.closest('[data-pick-mark]');if(b){select(+b.dataset.pickMark);show()}};
   get('move-label').onclick=()=>{moving='label';help.textContent='Tap the new text position.'};get('move-target').onclick=()=>{moving='target';help.textContent='Tap the exact feature the leader should point to.'};
@@ -6232,12 +6277,13 @@ function examHead(ex){const crest=db.settings.logo?`<img class="school-logo" src
 function questionPaperBody(ex){
  const body=ex.questionItems?.length?ex.questionItems.map((q,i)=>{
   const figure=diagramFigure(q.diagram),pos=q.diagram?diagramLayout(q.diagram).placement:'afterPrompt';
-  const prompt=`<p class="exam-text"><b>${i+1}.</b> ${notationHTML(q.prompt)}</p>`,answers=q.type==='Multiple choice'?`<div class="paper-options">${q.options.map((v,j)=>`<p><b>${String.fromCharCode(65+j)}.</b> ${notationHTML(v)}</p>`).join('')}</div>`:`<div aria-label="${E(q.type)} answer space">${'<div class="answer-rule"></div>'.repeat(q.type==='Paragraph'?5:1)}</div>`;
-  return `<section class="paper-question">${pos==='beforePrompt'?figure:''}${prompt}${pos==='afterPrompt'?figure:''}${answers}${pos==='afterAnswer'?figure:''}</section>`;
+  const section=q.section||'A',sectionHead=ex.paperStyle==='kcse'&&(!i||(ex.questionItems[i-1].section||'A')!==section)?`<h3 class="kcse-section">SECTION ${E(section)}</h3>`:'';
+  const prompt=`<p class="exam-text"><b>${i+1}.</b> ${notationHTML(q.prompt)} ${q.maxMarks?`<span class="question-marks">(${q.maxMarks} mark${q.maxMarks===1?'':'s'})</span>`:''}</p>`,answers=q.type==='Multiple choice'?`<div class="paper-options">${q.options.map((v,j)=>`<p><b>${String.fromCharCode(65+j)}.</b> ${notationHTML(v)}</p>`).join('')}</div>`:`<div aria-label="${E(q.type)} answer space">${'<div class="answer-rule"></div>'.repeat(q.type==='Paragraph'?5:1)}</div>`;
+  return `${sectionHead}<section class="paper-question">${pos==='beforePrompt'?figure:''}${prompt}${pos==='afterPrompt'?figure:''}${q.graph?graphSheet(q.graph):''}${answers}${pos==='afterAnswer'?figure:''}</section>`;
  }).join(''):`<div class="exam-text">${notationHTML(ex.questions)}</div>`;
  return `<div class="exam-question-flow section-gap ${ex.columns===2?'two-columns':''} ${ex.columns===2&&ex.columnRule?'column-divider':''}">${body}</div>`;
 }
-function examSheet(ex){return `<article class="print-sheet card">${examHead(ex)}<p><b>Name:</b> _________________________ &nbsp; <b>Admission no.:</b> _____________</p>${ex.instructions?`<h3>Instructions</h3><p class="exam-text">${notationHTML(ex.instructions)}</p>`:''}${ex.mode==='write'?questionPaperBody(ex):ex.attachment.startsWith('data:image/')?`<img class="exam-scan" src="${E(ex.attachment)}" alt="Uploaded examination paper">`:`<p class="sub section-gap">${icon('report',15)} ${E(ex.fileName)} · Open the printable PDF for the complete paper.</p>`}${Print.footer()}</article>`}
+function examSheet(ex){const front=ex.paperStyle==='kcse'?kcseCover(ex):`<p><b>Name:</b> _________________________ &nbsp; <b>Admission no.:</b> _____________</p>${ex.instructions?`<h3>Instructions</h3><p class="exam-text">${notationHTML(ex.instructions)}</p>`:''}`;return `<article class="print-sheet card">${examHead(ex)}${front}${ex.mode==='write'?questionPaperBody(ex):ex.attachment.startsWith('data:image/')?`<img class="exam-scan" src="${E(ex.attachment)}" alt="Uploaded examination paper">`:`<p class="sub section-gap">${icon('report',15)} ${E(ex.fileName)} · Open the printable PDF for the complete paper.</p>`}${ex.paperStyle==='kcse'?'<p class="kcse-end">THIS IS THE LAST PRINTED PAGE</p>':''}${Print.footer()}</article>`}
 function questionBuilder(host,items){
  const types=['Multiple choice','Short answer','Paragraph'];
  host.innerHTML='<h3>Numbered questions</h3><p class="sub">Choose a type for each question. Numbers and option letters update automatically.</p><div data-question-list></div><button type="button" class="btn section-gap" data-add-question>Add question</button>';
@@ -6246,15 +6292,18 @@ function questionBuilder(host,items){
  function choices(el){const area=$('.question-choices',el),mc=$('select',el).value==='Multiple choice';area.hidden=!mc;$$('input',area).forEach(input=>{input.disabled=!mc;input.required=mc});$$('.choice-row',area).forEach((row,i)=>{$('span',row).textContent=String.fromCharCode(65+i)+'.';$('input',row).setAttribute('aria-label','Option '+String.fromCharCode(65+i))})}
  function addOption(el,v=''){const rows=$('.choice-list',el);if(rows.children.length>=8)return UI.toast('Use up to eight choices.',true);const row=document.createElement('label');row.className='choice-row';row.innerHTML=`<span></span><input type="text" value="${E(v)}" maxlength="800"><button class="textbtn" type="button" aria-label="Remove choice">Remove</button>`;$('button',row).onclick=()=>{if(rows.children.length<=2)return UI.toast('Keep at least two choices.',true);row.remove();choices(el);changed()};rows.append(row);choices(el)}
  function add(q={}){if(list.children.length>=150)return UI.toast('Use up to 150 questions.',true);const el=document.createElement('fieldset');el.className='question-editor';el.innerHTML=`<legend class="question-number"></legend><div class="spread"><label class="field">Question type<select>${opt(types,q.type||'Short answer')}</select></label><button type="button" class="textbtn" data-remove-question>Remove question</button></div><label class="field section-gap">Question prompt<textarea required maxlength="6000">${E(q.prompt||'')}</textarea></label><div class="question-choices"><div class="choice-list"></div><button type="button" class="textbtn" data-add-option>+ Add choice</button></div>`;list.append(el);(q.options?.length?q.options:['','']).forEach(v=>addOption(el,v));$('select',el).onchange=()=>choices(el);$('[data-add-option]',el).onclick=()=>{addOption(el);changed()};$('[data-remove-question]',el).onclick=()=>{if(list.children.length===1)return UI.toast('Keep at least one question.',true);el.remove();number();changed()};number();choices(el);notationTools(el);el.readDiagram=questionDiagramTools(el,q.diagram)}
- (items?.length?items:[{}]).forEach(add);$('[data-add-question]',host).onclick=()=>{add();changed()};return ()=>Array.from(list.children).map(el=>({type:$('select',el).value,prompt:$('textarea',el).value,options:$$('.question-choices .choice-list input',el).map(x=>x.value),...el.readDiagram()}));
+ function addWithPaperFields(q={}){const n=list.children.length;add(q);if(list.children.length>n)list.lastElementChild.readPaperFields=questionPaperSettings(list.lastElementChild,q)}
+ (items?.length?items.map((q,i)=>({...q,qid:q.qid||'q'+i})):[{}]).forEach(addWithPaperFields);$('[data-add-question]',host).onclick=()=>{addWithPaperFields();changed()};return ()=>Array.from(list.children).map(el=>({type:$('select',el).value,prompt:$('textarea',el).value,options:$$('.question-choices .choice-list input',el).map(x=>x.value),...el.readDiagram(),...el.readPaperFields()}));
 }
 pages.exams=()=>{const exams=(db.exams||[]).filter(e=>(!view.grade||e.grade===view.grade)&&(!view.q||[e.title,e.description,paperSubject(e)].join(' ').toLowerCase().includes(view.q.toLowerCase()))).sort((a,b)=>b.date.localeCompare(a.date));return title('Examination papers','Prepare, upload and print school-branded examination papers.',B('Create exam paper','examForm',null,'btn primary','plus'))+`<section class="card"><div class="toolbar">${searchControl('Search examination papers…')}${filterSelect('grade',[['','All classes'],...(admin()?GRADES:[...new Set(db.assignments.map(a=>a.grade))])],view.grade,'Examination class')}<span class="tag">${exams.length} papers</span></div>${exams.length?table(['Paper','Class','Subject','Exam date','Duration',''],exams.map(ex=>tr([`<b>${E(ex.title)}</b><small class="exam-meta">${E(ex.mode==='write'?'Written in EduTrack':ex.fileName)}</small>`,E(ex.grade),E(paperSubject(ex)),E(dateFmt(ex.date)),ex.duration+' min',B('Open','openExam',ex.id,'btn','report')]))):empty('No exam papers in this selection','Create a paper here or upload an existing PDF, image or text file.')}</section>`};
-actions.examForm=id=>{const old=(db.exams||[]).find(x=>x.id===id),teacher=!admin(),grades=teacher?[...new Set(db.assignments.map(a=>a.grade))]:GRADES;insist(grades.length,'Ask your administrator to assign a class and subject first.');const ex=old||{id:uid(),grade:grades.includes('Grade 7')?'Grade 7':grades[0],date:today(),time:'09:00',duration:60,year:db.settings.year,term:db.settings.term,mode:'write'};
+const examBank=pages.exams;pages.exams=()=>examBank().replace('<div class="btn-row"><button','<div class="btn-row">'+B('Graph sheets','graphBook',null,'btn','chart')+'<button');
+actions.examForm=id=>{const old=(db.exams||[]).find(x=>x.id===id),teacher=!admin(),grades=teacher?[...new Set(db.assignments.map(a=>a.grade))]:GRADES;insist(grades.length,'Ask your administrator to assign a class and subject first.');const ex=old||{id:uid(),grade:grades.includes('Grade 7')?'Grade 7':grades[0],date:today(),time:'09:00',duration:60,year:db.settings.year,term:db.settings.term,mode:'write',paperStyle:'kcse',paperNo:1};
  UI.dialog(old?'Edit examination paper':'Create examination paper',`<div class="form-grid"><div class="full">${field('Paper title','title',ex.title,'text','required maxlength="180"')}</div>${selectField('Class','grade',grades,ex.grade)}<div id="exam-path"></div>${selectField('Subject','subject',[],ex.subject)}${selectField('Term','term',[[1,'Term 1'],[2,'Term 2'],[3,'Term 3']],ex.term)}${field('Academic year','year',ex.year,'number','required min="2000" max="2100"')}${field('Exam date','date',ex.date,'date','required')}${field('Start time','time',ex.time,'time','required')}${field('Duration (minutes)','duration',ex.duration,'number','required min="1" max="600"')}<label class="field full">Description<textarea name="description" maxlength="3000">${E(ex.description)}</textarea></label><label class="field full">Candidate instructions<textarea name="instructions" maxlength="3000">${E(ex.instructions)}</textarea></label><div class="full">${selectField('Paper source','mode',[['write','Set questions in EduTrack'],['upload','Upload an examination paper']],ex.mode)}</div><label class="field full" id="exam-write">Questions<textarea rows="9" name="questions" maxlength="60000">${E(ex.questions)}</textarea></label><label class="field full" id="exam-upload">PDF, PNG, JPEG or plain text (max 1 MiB)<input type="file" name="paperFile" accept="application/pdf,image/png,image/jpeg,text/plain,.txt"><small>${ex.fileName?'Current file: '+E(ex.fileName):'PDFs must be unencrypted. Uploaded text becomes editable questions.'}</small></label></div>`,async(f,form)=>{
  let attachment=old?.attachment||'',fileName=old?.fileName||'';const file=form.paperFile.files[0];if(f.mode==='upload'&&file){insist(file.size>0&&file.size<=1048576,'Choose a file no larger than 1 MiB.');fileName=file.name;if(file.type==='text/plain'||/\.txt$/i.test(file.name)){f.mode='write';f.questions=await file.text();insist(f.questions.length<=60000,'Text papers are limited to 60,000 characters.')}else{const bytes=new Uint8Array(await file.arrayBuffer());if(file.type==='application/pdf'){const doc=await PDFLib.PDFDocument.load(bytes,{updateMetadata:false});insist(doc.getPageCount()>0&&doc.getPageCount()<=60,'PDF papers must contain 1–60 pages.')}attachment=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('The file could not be read.'));reader.readAsDataURL(file)})}}
  if(form.mode.value==='write'&&form.readQuestions)f.questionItems=form.readQuestions();
  f.columns=f.mode==='write'?Number(form.columns.value):1;f.columnRule=f.columns===2&&form.columnRule.checked;
  await API.save('saveExam',{...f,id:ex.id,attachment,fileName});},'Save paper',true,form=>{
+ const cover=document.createElement('div');cover.className='full form-grid';cover.innerHTML=selectField('Paper format','paperStyle',[['kcse','KCSE-style school mock'],['standard','Standard class paper']],ex.paperStyle||'standard')+field('Subject / paper code','paperCode',ex.paperCode,'text','maxlength="35" placeholder="e.g. 121/1"')+field('Paper number','paperNo',ex.paperNo||1,'number','required min="1" max="9"')+field('Total marks (uploaded / free-text papers)','totalMarks',ex.totalMarks||0,'number','min="0" max="15000"');form.title.closest('.full').after(cover);
  const subjects=()=>{const grade=form.grade.value,pathway=form.pathway?.value||'';form.subject.innerHTML=opt(db.subjects.filter(s=>subjectFits(s,grade,pathway,db.settings)&&(!teacher||db.assignments.some(a=>a.grade===grade&&a.pathway===pathway&&a.subject===s.id))).map(s=>[s.id,s.name]),ex.subject)};
  const scope=()=>{const senior=schoolLevel(form.grade.value)==='Senior',paths=offeredPaths(db.settings).filter(p=>!teacher||db.assignments.some(a=>a.grade===form.grade.value&&a.pathway===p));$('#exam-path').innerHTML=senior?selectField('Pathway','pathway',paths,ex.pathway):'';$('#exam-path').hidden=!senior;if(form.pathway)form.pathway.onchange=subjects;subjects()};
  const layout=document.createElement('div');layout.className='full paper-layout-controls';layout.innerHTML=`${selectField('Question columns','columns',[[1,'One column'],[2,'Two columns']],ex.columns||1)}<label class="checkline"><input type="checkbox" name="columnRule" ${ex.columnRule?'checked':''}>Line between columns</label><small>Applies to authored questions. Uploaded PDFs and scans keep their original layout.</small>`;form.mode.closest('.full').after(layout);
@@ -6262,12 +6311,13 @@ actions.examForm=id=>{const old=(db.exams||[]).find(x=>x.id===id),teacher=!admin
  const structured=!old||old.questionItems?.length||!old.questions;let builder;
  if(structured){builder=document.createElement('div');builder.className='full';builder.id='exam-write';$('#exam-write').replaceWith(builder);form.readQuestions=questionBuilder(builder,ex.questionItems)}
  const mode=()=>{const write=form.mode.value==='write';layout.hidden=!write;$('#exam-write').hidden=!write;$('#exam-upload').hidden=write;if(builder){$$('.question-editor > .spread select,.question-editor > label > textarea,.question-choices input',builder).forEach(el=>el.disabled=!write||!!el.closest('.question-choices[hidden]'))}else form.questions.required=write;form.paperFile.required=!write&&!old?.attachment};form.grade.onchange=scope;form.mode.onchange=mode;scope();mode();});};
-actions.openExam=id=>{const ex=db.exams.find(x=>x.id===id);if(!ex)return;const pdf=ex.attachment?.startsWith('data:application/pdf');UI.dialog('Examination paper',examSheet(ex)+`<div class="btn-row section-gap">${B(pdf?'Open printable PDF':'Print / save PDF','printExam',id,'btn primary','print')}${B('Edit paper','examForm',id,'btn','edit')}${B('Delete','deleteExam',id,'btn danger','trash')}</div>`,null,'',true)};
+actions.openExam=id=>{const ex=db.exams.find(x=>x.id===id);if(!ex)return;const pdf=ex.attachment?.startsWith('data:application/pdf');UI.dialog('Examination paper',`<div class="btn-row">${B('Marking scheme','markScheme',id,'btn','list')}<span class="tag">${ex.scheme?.state==='posted'?'Posted scheme':ex.scheme?'Draft scheme':'Scheme not started'}</span></div>`+examSheet(ex)+`<div class="btn-row section-gap">${B(pdf?'Open printable PDF':'Print / save PDF','printExam',id,'btn primary','print')}${B('Edit paper','examForm',id,'btn','edit')}${B('Delete','deleteExam',id,'btn danger','trash')}</div>`,null,'',true)};
 actions.deleteExam=id=>UI.confirm('Delete examination paper?','This removes the saved questions and any uploaded attachment from this campus.',()=>API.save('deleteExam',{id}),'Delete paper');
 async function letterheadImage(ex,index,total){
  const canvas=document.createElement('canvas');canvas.width=1550;const ctx=canvas.getContext('2d');const lines=[];
  const wrap=(value,size,bold=false)=>{ctx.font=`${bold?'bold ':''}${size}px Arial`;let line='';for(const word of String(value||'').split(/\s+/)){if(!word)continue;if(ctx.measureText(line+' '+word).width>1130&&line){lines.push([line,size,bold]);line=''}line+=(line?' ':'')+word}if(line)lines.push([line,size,bold])};
  wrap(db.settings.school,37,true);wrap(db.settings.address,23);wrap(ex.title,31,true);wrap(`${paperSubject(ex)} · ${ex.grade}${ex.pathway?' · '+ex.pathway:''} · Term ${ex.term}, ${ex.year}`,24);wrap(`${dateFmt(ex.date)} · ${ex.time} · ${ex.duration} minutes · Page ${index+1} of ${total}`,22);wrap(ex.description,21);if(index===0)wrap(ex.instructions,19);
+ if(ex.paperStyle==='kcse'){wrap('KCSE-FORMAT SCHOOL MOCK EXAMINATION',24,true);wrap(`${ex.paperCode||'School paper'} · Paper ${ex.paperNo||1} · Maximum marks: ${ex.totalMarks||'—'}`,21);wrap('Name: ______________________  Index no.: _______________',21);wrap('Signature: ____________________  Date: _________________',21)}
  canvas.height=Math.max(170,lines.reduce((n,l)=>n+l[1]*1.35,36));ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);const src=db.settings.logo||'./favicon.svg';const img=new Image();img.src=src;await img.decode();const factor=Math.min(125/img.naturalWidth,125/img.naturalHeight),w=img.naturalWidth*factor,h=img.naturalHeight*factor;ctx.drawImage(img,20,22,w,h);ctx.drawImage(img,canvas.width-20-w,22,w,h);ctx.textAlign='center';ctx.fillStyle='#192437';let y=10;for(const [line,size,bold] of lines){y+=size*1.35;ctx.font=`${bold?'bold ':''}${size}px Arial`;ctx.fillText(line,775,y,1130)}ctx.fillRect(12,canvas.height-3,1526,2);return canvas.toDataURL('image/png');
 }
 actions.printExam=async id=>{const ex=(db.exams||[]).find(x=>x.id===id);insist(ex,'Paper not found.');if(!ex.attachment?.startsWith('data:application/pdf'))return Print.run(examSheet(ex));
@@ -6276,6 +6326,49 @@ actions.printExam=async id=>{const ex=(db.exams||[]).find(x=>x.id===id);insist(e
  const c=document.createElement('canvas');c.width=1500;c.height=64;const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1500,64);ctx.fillStyle='#41505e';ctx.fillRect(0,0,1500,2);ctx.font='21px Arial';ctx.textAlign='center';ctx.fillText(schoolFooterText(db.settings),750,40,1460);const footer=await out.embedPng(c.toDataURL('image/png'));
  for(let i=0;i<pages.length;i++){const original=pages[i],embedded=await out.embedPage(original),page=out.addPage([595.28,841.89]);let headH=0;if(i===0){const header=await out.embedPng(await letterheadImage(ex,0,pages.length));headH=Math.min(240,header.height*540/header.width);page.drawImage(header,{x:27,y:814-headH,width:540,height:headH})}const scale=Math.min(540/embedded.width,(751-headH)/embedded.height);page.drawPage(embedded,{x:(595.28-embedded.width*scale)/2,y:800-headH-embedded.height*scale,width:embedded.width*scale,height:embedded.height*scale});page.drawImage(footer,{x:27,y:16,width:540,height:23})}
  const bytes=await out.save(),blob=new Blob([bytes],{type:'application/pdf'});if(win){const url=URL.createObjectURL(blob);win.location.href=url;setTimeout(()=>URL.revokeObjectURL(url),300000);UI.toast('Branded PDF ready. Use the PDF viewer’s Print button.')}else{download(ex.title+'.pdf',bytes,'application/pdf');UI.toast('Printable PDF downloaded.')}traceStaff('print','exams');}catch(err){win?.close();throw Error('Cannot prepare this PDF. Check that it is a valid, unencrypted document. '+err.message)}};
+
+/* School-created KCSE-style practice stationery. Answer keys are never rendered in candidate papers. */
+const graphDefault={kind:'quadratic',a:1,b:0,c:-4,xMin:-3,xMax:3,yMin:-5,yMax:6,xStep:1,yStep:1,minor:5};
+const graphNum=x=>String(+Number(x).toFixed(4)).replace('-','−');
+function quadraticText(g){const terms=[];for(const [n,v] of [[g.a,'x^{2}'],[g.b,'x'],[g.c,'']])if(n)terms.push((n<0?'−':terms.length?'+':'')+(v&&Math.abs(n)===1?'':graphNum(Math.abs(n)))+v);return 'y = '+(terms.join(' ')||'0')}
+function graphSVG(g,solution=false){
+ const nx=Math.round((g.xMax-g.xMin)/g.xStep),ny=Math.round((g.yMax-g.yMin)/g.yStep),left=40,top=22,c=34,w=nx*c,h=ny*c,X=x=>left+(x-g.xMin)*c/g.xStep,Y=y=>top+(g.yMax-y)*c/g.yStep,clip='grid'+uid().replace(/-/g,''),xx=X(Math.max(g.xMin,Math.min(0,g.xMax))),yy=Y(Math.max(g.yMin,Math.min(0,g.yMax)));let grid='',labels='';
+ for(let i=0;i<=nx*g.minor;i++){const x=left+i*c/g.minor;grid+=`<path d="M${x} ${top}v${h}" stroke="${i%g.minor?'#c9d4de':'#879dad'}" stroke-width="${i%g.minor?.4:.85}"/>`;if(i%g.minor===0)labels+=`<text x="${x}" y="${top+h+15}" text-anchor="middle">${graphNum(g.xMin+i/g.minor*g.xStep)}</text>`}
+ for(let j=0;j<=ny*g.minor;j++){const y=top+j*c/g.minor;grid+=`<path d="M${left} ${y}h${w}" stroke="${j%g.minor?'#c9d4de':'#879dad'}" stroke-width="${j%g.minor?.4:.85}"/>`;if(j%g.minor===0)labels+=`<text x="${left-8}" y="${y+3}" text-anchor="end">${graphNum(g.yMax-j/g.minor*g.yStep)}</text>`}
+ let curve='';if(solution&&g.kind==='quadratic'){const path=Array.from({length:241},(_,i)=>{const x=g.xMin+(g.xMax-g.xMin)*i/240;return `${i?'L':'M'}${X(x).toFixed(3)} ${Y(g.a*x*x+g.b*x+g.c).toFixed(3)}`}).join(' ');curve=`<path data-solution-curve clip-path="url(#${clip})" d="${path}" fill="none" stroke="#5033a8" stroke-width="1.8"/>`}
+ return `<svg class="graph-paper" viewBox="0 0 ${left+w+24} ${top+h+35}" role="img" aria-label="${solution?'Teacher solution':'Candidate plotting grid'}: x ${g.xMin} to ${g.xMax}, y ${g.yMin} to ${g.yMax}"><defs><clipPath id="${clip}"><rect x="${left}" y="${top}" width="${w}" height="${h}"/></clipPath></defs><rect x="${left}" y="${top}" width="${w}" height="${h}" fill="white"/>${grid}<g stroke="#273442" stroke-width="1.5"><path d="M${left} ${yy}h${w}M${xx} ${top}v${h}"/></g><g fill="#273442" font-family="Arial,sans-serif" font-size="10">${labels}<text x="${left+w+8}" y="${yy+3}">x</text><text x="${xx-3}" y="${top-6}">y</text></g>${curve}</svg>`;
+}
+function graphSheet(g,solution=false){const n=Math.round((g.xMax-g.xMin)/g.xStep),xs=Array.from({length:n+1},(_,i)=>g.xMin+i*g.xStep);let values='';if(g.kind==='quadratic')for(let j=0;j<xs.length;j+=10){const chunk=xs.slice(j,j+10);values+=`<table class="plot-values"><tbody>${tr(['<b>x</b>',...chunk.map(graphNum)])}${tr(['<b>y</b>',...chunk.map(x=>solution?graphNum(g.a*x*x+g.b*x+g.c):'&nbsp;')])}</tbody></table>`}return `<figure class="plot-sheet">${g.kind==='quadratic'?`<figcaption>${solution?'Calculated values and curve':'Complete the table and plot'}: ${notationHTML(quadraticText(g))}</figcaption>${values}`:'<figcaption>Coordinate graph sheet</figcaption>'}${graphSVG(g,solution)}<small>Major square: x = ${graphNum(g.xStep)} units · y = ${graphNum(g.yStep)} units</small></figure>`}
+function graphControls(root,initial){const g={...graphDefault,...initial};root.innerHTML=`<div class="form-grid">${selectField('Graph type','graphType',[['quadratic','Quadratic plotting exercise'],['blank','Blank coordinate grid']],g.kind)}<label class="field">Minor squares per division<select data-grid="minor">${opt([2,5,10],g.minor)}</select></label>${[['a','Coefficient a'],['b','Coefficient b'],['c','Constant c'],['xMin','Minimum x'],['xMax','Maximum x'],['xStep','x-axis step'],['yMin','Minimum y'],['yMax','Maximum y'],['yStep','y-axis step']].map(([k,l])=>`<label class="field" ${['a','b','c'].includes(k)?'data-coeff':''}>${l}<input type="number" step="any" data-grid="${k}" value="${g[k]}"></label>`).join('')}</div><div class="graph-live" aria-live="polite"></div>`;const read=()=>{const v={kind:$('select[name=graphType]',root).value};$$('[data-grid]',root).forEach(x=>{insist(x.value!=='','Complete the graph settings.');v[x.dataset.grid]=Number(x.value)});return checkedGraph(v)};const draw=()=>{const kind=$('select[name=graphType]',root).value;$$('[data-coeff]',root).forEach(x=>x.hidden=kind!=='quadratic');try{$('.graph-live',root).innerHTML=graphSheet(read())}catch(e){$('.graph-live',root).textContent=e.message}};root.addEventListener('input',draw);draw();return read}
+function questionPaperSettings(el,q){
+ const box=document.createElement('div');box.className='question-paper-settings';box.innerHTML=`<div class="form-grid"><label class="field">Section<select data-q-section>${opt(['A','B','C','D'],q.section||'A')}</select></label><label class="field">Maximum marks<input data-q-marks type="number" min="1" max="100" step="1" value="${q.maxMarks||1}" required></label></div><label class="checkline"><input data-include-grid type="checkbox" ${q.graph?'checked':''}>Attach graph paper / quadratic values table</label><div data-grid-controls hidden></div>`;el.append(box);const toggle=$('[data-include-grid]',box),holder=$('[data-grid-controls]',box);let read=null;const update=()=>{holder.hidden=!toggle.checked;if(toggle.checked&&!read)read=graphControls(holder,q.graph)};toggle.onchange=update;update();const id=q.qid||uid();return ()=>({qid:id,section:$('[data-q-section]',box).value,maxMarks:+$('[data-q-marks]',box).value,...(toggle.checked?{graph:read()}: {})});
+}
+function kcseCover(ex){const qs=ex.questionItems||[],total=qs.length?qs.reduce((s,q)=>s+(q.maxMarks||1),0):ex.totalMarks||0;const sections=[...new Set(qs.map(q=>q.section||'A'))];return `<section class="kcse-cover"><div class="kcse-banner">KCSE-FORMAT SCHOOL MOCK EXAMINATION</div><div class="spread"><strong>${E(ex.paperCode||'School paper')} · Paper ${E(ex.paperNo||1)}</strong><b>${ex.duration} minutes</b></div><div class="candidate-fields"><p>Name: __________________________________________</p><p>Index / Admission No.: ___________________________</p><p>Candidate’s signature: ____________________________</p><p>Date: ___________________________________________</p></div><h3>Instructions to candidates</h3><p>Write your name and index number in the spaces provided. Sign and date your paper. Show all necessary working.</p>${ex.instructions?`<p class="exam-text">${notationHTML(ex.instructions)}</p>`:''}<h3>For examiner’s use only</h3><table class="examiner-box"><thead><tr><th>Section</th><th>Question numbers</th><th>Maximum marks</th><th>Candidate’s score</th></tr></thead><tbody>${sections.length?sections.map(k=>{const rr=qs.map((q,i)=>({...q,n:i+1})).filter(q=>(q.section||'A')===k);return tr([k,rr.map(q=>q.n).join(', '),rr.reduce((n,q)=>n+(q.maxMarks||1),0),''])}).join(''):tr(['Paper','All',total||'—',''])}</tbody><tfoot>${tr(['Total','',total||'—',''])}</tfoot></table><small>School-set practice paper · not an official KNEC examination.</small></section>`}
+actions.graphBook=()=>{UI.dialog('Printable graph sheets',`<p class="sub">Configure a coordinate grid or quadratic values table. Candidate sheets leave y-values and the curve blank.</p><div id="graph-book-controls"></div>${field('Number of sheets','copies',1,'number','required min="1" max="6"')}`,async(f,form)=>{const g=form.readGrid();return Print.run(Print.document('Graph booklet',Array.from({length:+f.copies},(_,i)=>`<section class="graph-book-leaf"><h3>Graph sheet ${i+1} of ${f.copies}</h3><p>Name: ________________________ &nbsp; Index No.: _________________</p>${graphSheet(g)}</section>`).join('')))},'Print graph sheets',true,form=>{form.readGrid=graphControls($('#graph-book-controls',form))})};
+function schemeRows(ex){const saved=ex.scheme?.rows||[];return ex.questionItems?.length?ex.questionItems.map((q,i)=>({answer:'',allocation:'',...saved.find(r=>r.qid===(q.qid||'q'+i)),qid:q.qid||'q'+i,marks:q.maxMarks||1,n:i+1,question:q})):saved.length?saved.map((r,i)=>({...r,n:i+1})): [{qid:'q0',n:1,marks:ex.totalMarks||1,answer:'',allocation:''}]}
+function schemeDocument(ex){const rows=schemeRows(ex),s=ex.scheme;return Print.document('CONFIDENTIAL · Marking scheme',`<h3>${E(ex.title)} · ${E(ex.paperCode||'')} · ${E(ex.grade)}</h3><p>${E(s?.state==='posted'?'Posted to teaching staff':'Draft — not posted')} · ${E(s?.author||'Not yet saved')} ${s?.updated?' · '+E(new Date(s.updated).toLocaleDateString('en-GB')):''}</p>${rows.map(r=>`<section class="scheme-answer"><h3>Question ${r.n} <span class="tag">${r.marks} marks</span></h3>${r.question?`<p>${notationHTML(r.question.prompt)}</p>`:''}<b>Model answer / working</b><p class="exam-text">${notationHTML(r.answer||'Not entered')}</p><b>Mark allocation</b><p class="exam-text">${notationHTML(r.allocation||'Not entered')}</p>${r.question?.graph?graphSheet(r.question.graph,true):''}</section>`).join('')}<p><b>Total marks: ${rows.reduce((n,r)=>n+r.marks,0)}</b></p>`)}
+actions.markScheme=id=>{const ex=db.exams.find(x=>x.id===id);insist(ex&&academicStaff(),'Teaching staff access required.');const items=schemeRows(ex);UI.dialog('Teacher marking scheme',`<p class="sub"><b>${E(ex.title)}</b> · Drafts and posted schemes are private to authorized staff. Neither answers nor worked curves appear on candidate papers.</p>${selectField('Scheme status','state',[['draft','Save as draft'],['posted','Post to teaching staff']],ex.scheme?.state||'draft')}<div id="scheme-rows"></div>${!ex.questionItems?.length?'<button type="button" class="btn" data-add-scheme>+ Add question</button>':''}${ex.scheme?`<div class="section-gap">${B('Print saved scheme','printScheme',id,'btn','print')}</div>`:''}`,async(f,form)=>{const rows=$$('[data-scheme-row]',form).map(el=>({qid:el.dataset.schemeRow,marks:+$('[data-scheme-marks]',el).value,answer:$('[data-answer]',el).value,allocation:$('[data-allocation]',el).value}));await API.save('saveScheme',{id:ex.id,state:f.state,rows,revision:ex.revision||0,expected:ex.scheme?.version||0})},'Save marking scheme',true,form=>{function add(r){const el=document.createElement('fieldset');el.className='question-editor';el.dataset.schemeRow=r.qid;el.innerHTML=`<legend>Question ${r.n}</legend>${r.question?`<p class="help-text">${notationHTML(r.question.prompt)}</p>`:''}<label class="field">Maximum marks<input type="number" data-scheme-marks value="${r.marks}" ${r.question?'readonly':''} required min="1" max="100"></label><label class="field">Model answer / working<textarea data-answer maxlength="5000">${E(r.answer)}</textarea></label><label class="field">Mark allocation / acceptable alternatives<textarea data-allocation maxlength="3000">${E(r.allocation)}</textarea></label>${r.question?.graph?`<details><summary>Worked graph</summary>${graphSheet(r.question.graph,true)}</details>`:''}`;$('#scheme-rows',form).append(el)}items.forEach(add);const btn=$('[data-add-scheme]',form);if(btn)btn.onclick=()=>{const n=$$('[data-scheme-row]',form).length;insist(n<150,'Maximum 150 questions.');add({qid:uid(),n:n+1,marks:1,answer:'',allocation:''})}})};
+actions.printScheme=id=>{const ex=db.exams.find(x=>x.id===id);insist(ex?.scheme&&academicStaff(),'Save the marking scheme first.');return Print.run(schemeDocument(ex))};
+
+/* Source releases are encrypted, not just hidden links. No decryption secret is shipped in the SPA. */
+const ownerVault=(()=>{
+ let files=null,owner='',expires=0,release=null;
+ const decoder=new TextDecoder(),encoder=new TextEncoder(),un64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+ function b64(bytes){let s='';for(let i=0;i<bytes.length;i+=16384)s+=String.fromCharCode(...bytes.subarray(i,i+16384));return btoa(s)}
+ async function key(user,password,salt,usage){const material=await crypto.subtle.importKey('raw',encoder.encode(user.trim().toLowerCase()+'\0'+password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,[usage])}
+ async function decrypt(v,u,p){if(!v||v.format!=='ET-OWNER-1')throw Error('Invalid owner release.');try{const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(v.iv)},await key(u,p,un64(v.salt),'decrypt'),un64(v.data));const f=JSON.parse(decoder.decode(raw));insist(f['Code.gs']&&f['EduTrack.zip']&&f['README.md'],'Invalid release.');return f}catch{throw Error('Incorrect Super Admin credentials.')}}
+ async function envelope(){const r=await fetch('./EduTrack.vault',{cache:'no-store'});insist(r.ok,'Owner release unavailable. Host EduTrack.vault alongside index.html.');const remote=await r.json();const local=store.get('owner-envelope',null);return {v:local?.base===remote.id?local.file:remote,digest:remote.digest}}
+ function clear(){files=null;owner='';expires=0;release=null}
+ const unlocked=()=>!!files&&Date.now()<expires;
+ async function login(u,p){const {v,digest}=await envelope();const result=await decrypt(v,u,p);insist(await hashBrowser(JSON.stringify(result))===digest,'The private archive does not match this release.');files=result;owner=u.trim();expires=Date.now()+3600000;release={...v,digest};return {role:'Admin',name:'Super Admin',owner:true,token:'owner-demo',expiry:expires}}
+ function getFile(name){insist(unlocked(),'Sign in again as Super Admin.');insist(['Code.gs','EduTrack.zip','README.md'].includes(name),'Unknown release file.');download(name,un64(files[name]),name.endsWith('.zip')?'application/zip':'text/plain;charset=utf-8')}
+ async function rotate(f){insist(unlocked(),'Sign in again as Super Admin.');insist(/^[a-zA-Z0-9_.@-]{3,80}$/.test(f.user)&&f.next.length>=10&&f.next.length<=256&&f.next===f.repeat,'Enter a valid username and matching passwords of at least 10 characters.');await decrypt(release,owner,f.current);const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(f.user,f.next,salt,'encrypt'),encoder.encode(JSON.stringify(files)));const v={format:'ET-OWNER-1',id:uid(),digest:release.digest,salt:b64(salt),iv:b64(iv),data:b64(new Uint8Array(data))};const prior=store.get('owner-envelope',null);store.set('owner-envelope',{base:prior?.file?.id===release.id?prior.base:release.id,file:v});release=v;owner=f.user;download('EduTrack.vault',JSON.stringify(v),'application/octet-stream');UI.toast('Credentials changed on this device. Publish the downloaded vault for site-wide rotation.')}
+ return {unlocked,login,clear,getFile,rotate,user:()=>owner,export(){insist(unlocked(),'Super Admin sign-in required.');download('EduTrack.vault',JSON.stringify(release),'application/octet-stream')}};
+})();
+function manageAccess(){return admin()&&(!isDemo()||ownerVault.unlocked())}
+const reservedPages=['settings','databases','users','activity'];
+function ownerDownloads(){return ownerVault.unlocked()?`<section class="card card-pad section-gap"><div class="eyebrow">SUPER ADMIN ONLY</div><h2>Private release files</h2><p class="sub">Downloads are decrypted only for this signed-in owner. Keep the README and source package private.</p><div class="btn-row section-gap">${B('Apps Script backend','ownerFile','Code.gs','btn','download')}${B('Complete source package','ownerFile','EduTrack.zip','btn','download')}${B('Private README','ownerFile','README.md','btn','report')}${B('Encrypted release','ownerExport',null,'btn','shield')}${B('Change Super Admin credentials','ownerPassword',null,'btn','edit')}</div></section>`:''}
+Object.assign(actions,{ownerFile:n=>ownerVault.getFile(n),ownerExport:()=>ownerVault.export(),ownerPassword(){insist(ownerVault.unlocked(),'Super Admin sign-in required.');UI.dialog('Change Super Admin credentials',`<p class="sub">Changes apply here immediately. To activate them on every device, replace the hosted <b>EduTrack.vault</b> with the newly downloaded file and redeploy. Already downloaded copies cannot be revoked.</p><div class="form-grid">${field('Super Admin username','user',ownerVault.user(),'text','required minlength="3"')}${field('Current password','current','','password','required autocomplete="current-password"')}${field('New password','next','','password','required minlength="10" autocomplete="new-password"')}${field('Confirm password','repeat','','password','required minlength="10" autocomplete="new-password"')}</div>`,f=>ownerVault.rotate(f),'Change & download vault')}});
 
 /* Monthly employee payroll and immutable-at-save calculation snapshots. */
 const PAY_REPORTS=['P9A','P10','NSSF','SHA','HELB','NITA','Housing Levy'];

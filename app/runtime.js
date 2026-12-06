@@ -81,7 +81,7 @@ function openSharedCampus() {
   history.replaceState(null,'',location.pathname+location.search+'#dashboard');
 }
 const B = (label, cmd, arg = null, cls = "btn", ic = "") =>
-  `<button type="button" class="${cls}" data-act="${E(cmd)}" data-arg="${E(JSON.stringify(arg))}">${ic ? icon(ic, 15) : ""}${label}</button>`;
+  cmd==='go' && reservedPages.includes(arg) && !manageAccess() ? '' : `<button type="button" class="${cls}" data-act="${E(cmd)}" data-arg="${E(JSON.stringify(arg))}">${ic ? icon(ic, 15) : ""}${label}</button>`;
 const opt = (items, value) =>
   items
     .map((o) => {
@@ -194,6 +194,7 @@ const UI = {
   },
   refresh() {
     if (!db || !session) return;
+    if(!allowed(page)){page='dashboard';view={};history.replaceState(null,'','#dashboard')}
     const main = $("#workspace");
     if (main) {main.innerHTML = (pages[page] || pages.dashboard)();attachTablePrints(main)}
     updateNoticeBadge();
@@ -205,6 +206,8 @@ const UI = {
       return;
     }
     $("#root").innerHTML = shell();
+    if(!manageAccess())$('#campus-switch option[value="_manage"]')?.remove();
+    if(isDemo()&&admin())$('.side-bottom small').textContent=ownerVault.unlocked()?'Super Admin':'Public demo';
     $('.footnote > span:first-child').innerHTML = icon('cap',13)+' '+E(schoolFooterText(db.settings));
     if (db.settings.logo) $('.campus-select > .ico').outerHTML = schoolLogo();
     syncInstallerLogo(db.settings.logo).catch(() => {});
@@ -332,6 +335,7 @@ const API = {
     });
   },
   async save(action, p) {
+    if(['saveSettings','addTeacher','addClerk','assignTeacher','removeTeacher','saveDbList','resetPassword'].includes(action)&&!manageAccess())throw Error('Administrator sign-in required.');
     if (!allowStaffWrite(session?.role,action)) throw Error("This action is outside your account permissions.");
     if (!session || session.expiry < Date.now()) {
       Auth.logout();
@@ -342,12 +346,13 @@ const API = {
       if(!admin()){
         const account=store.get('demoTeachers',[]).find(x=>x.id===session.teacherId && (x.role||'Teacher')===session.role);
         insist(account,'Staff access has been revoked.');
-        if(session.role==='Teacher')(['saveExam','deleteExam'].includes(action)?checkExamWrite:checkTeacherMarks)(db,account.assignments||[],action,p);
+        if(session.role==='Teacher')(['saveExam','deleteExam','saveScheme'].includes(action)?checkExamWrite:checkTeacherMarks)(db,account.assignments||[],action,p);
         if(session.role===CLERK)p.receivedBy=session.name;
       }
       // Copy only collections being edited; validation failures never modify the visible snapshot.
       const editKeys={saveStudent:['students'],savePathway:['students'],deleteStudent:['students','marks'],saveSubject:['subjects'],deleteSubject:['subjects'],savePayment:['payments'],saveMarks:['marks'],deleteMarks:['marks'],saveEvent:['events'],deleteEvent:['events'],saveTimetable:['timetable']};
-      Object.assign(editKeys,{saveExam:['exams'],deleteExam:['exams'],savePayslip:['payroll'],deletePayslip:['payroll'],saveEmployee:['employees'],generatePayslips:['payroll']});
+      Object.assign(editKeys,{saveExam:['exams'],deleteExam:['exams'],saveScheme:['exams'],savePayslip:['payroll'],deletePayslip:['payroll'],saveEmployee:['employees'],generatePayslips:['payroll']});
+      if(action==='saveScheme')p.author=session.name;
       for(const k of editKeys[action]||[]) draft[k]=(db[k]||[]).slice();
       {
         changeData(draft, action, p);
@@ -380,7 +385,8 @@ async function loadData() {
     db = makeSeed(486, store.get("demoYear", new Date().getFullYear()),seedDate);
     for (const r of store.get("changes", [])) changeData(db, r.action, r.p);
     db.users.push(...store.get('demoTeachers',[]).map(({id,name,username,role='Teacher',assignments=[]})=>({id,name,username,role,assignments})));
-    if(admin()) db.activities=store.get('activities',[]);
+    if(manageAccess()) db.activities=store.get('activities',[]);
+    else if(admin()) {db.users=[];db.activities=[];}
     if (['Teacher',CLERK].includes(session.role)) {
       const staff=db.users.find(x=>x.id===session.teacherId && x.role===session.role);insist(staff,'Staff access has been revoked.');
       db=session.role==='Teacher'?teacherView(db,staff.assignments):clerkView(db);
@@ -415,6 +421,7 @@ async function loadData() {
 }
 const Auth = {
   clear() {
+    ownerVault.clear();
     store.del("session:" + activeId);
     $('#print-root').replaceChildren();
     UI.close(true);
@@ -423,6 +430,7 @@ const Auth = {
   },
   async start() {
     openSharedCampus();
+    if(isDemo()&&session?.owner&&!ownerVault.unlocked()){Auth.clear();Auth.screen();return}
     if (!session && isDemo() && !store.get("signedOut", false)) {
       session = {
         role: "Admin",
@@ -473,9 +481,10 @@ const Auth = {
       )}${selectField("Sign in as", "role", ["Admin", "Teacher", "Student", "Parent"], "Admin")}${field("Username", "username", "", "text", 'required autocomplete="username"')}${field("Password", "password", "", "password", 'required autocomplete="current-password"')}<div class="form-error" role="alert"></div><button class="btn primary">Sign in ${icon("arrow", 15)}</button></form>${isDemo() ? `<div class="info-box section-gap">${icon("info", 16)}<span>Demo student or parent: <b>Amara Mwangi / GA-1001</b></span></div>` : `<p class="sub section-gap">${E(c?.name)} · Google Sheets database<br>Use only a sign-in link supplied by your school.</p>`}${B("Open demo workspace", "demo", "", "btn")}</div></main>`;
     const f = $("#loginform");
     f.role.add(new Option(CLERK,CLERK),2);
+    f.role.add(new Option('Super Admin','Super Admin'));if(isDemo()){f.role.querySelector('option[value="Admin"]').remove();f.role.value='Super Admin'}
     f.campus.onchange = () => actions.switchDB(f.campus.value);
     f.role.onchange = () => {
-      const a = ['Admin','Teacher',CLERK].includes(f.role.value);
+      const a = ['Admin','Super Admin','Teacher',CLERK].includes(f.role.value);
       f.username.placeholder = a ? f.role.value+" username" : "Student full name";
       f.password.placeholder = a ? "Password" : "Admission number";
     };
@@ -486,25 +495,15 @@ const Auth = {
       btn.textContent = "Signing in…";
       try {
         const v = Object.fromEntries(new FormData(f));
+        if(v.role==='Super Admin'){
+          const ownerSession=await ownerVault.login(v.username,v.password);activeId='demo';store.set('active',activeId);session=ownerSession;store.set('session:demo',session);store.set('signedOut',false);await loadData();UI.go('databases');return;
+        }
         if (isDemo()) {
           const data = makeSeed();
           for (const r of store.get("changes", []))
             changeData(data, r.action, r.p);
           if (v.role === "Admin") {
-            insist(
-              v.username.toLowerCase() ===
-                store.get("demoUser", "admin").toLowerCase() &&
-                (await hashBrowser(v.password)) ===
-                  (store.get("demoHash", null) ||
-                    (await hashBrowser("admin123"))),
-              "Incorrect username or password.",
-            );
-            session = {
-              role: "Admin",
-              name: data.settings.adminName,
-              token: "demo",
-              forceChange: !store.get("demoHash", null),
-            };
+            throw Error('Select your live campus for an Admin sign-in, or select Super Admin.');
           } else if (['Teacher',CLERK].includes(v.role)) {
             const t=store.get('demoTeachers',[]).find(x=>(x.role||'Teacher')===v.role && x.username===v.username.trim().toLowerCase());
             insist(t && await hashBrowser(t.salt+':'+v.password)===t.hash,'Incorrect username or password.');
@@ -549,6 +548,7 @@ const Auth = {
     };
   },
   password(forced = false) {
+    if(isDemo()){insist(ownerVault.unlocked(),'Super Admin sign-in required.');return actions.ownerPassword()}
     UI.dialog(
       forced
         ? "Set your administrator password"
@@ -634,6 +634,7 @@ const navLabel = (id) =>
   navGroups.flatMap((g) => g.items).find((x) => x[0] === id)?.[1] ||
   "Dashboard";
 function allowed(id) {
+  if(reservedPages.includes(id)&&!manageAccess())return false;
   return (
     !!session &&
     navGroups.some((g) => g.items.some((x) => x[0] === id)) &&
@@ -701,6 +702,7 @@ Object.assign(actions, {
       `<div class="row"><span class="avatar profile-large">${E(initials(session.name))}</span><div><h3>${E(admin() ? db.settings.adminName : session.name)}</h3><p class="sub">${E(session.role)} · ${E(campus().name)}</p></div></div><div class="btn-row section-gap">${admin() ? B("Settings", "go", "settings", "btn", "settings") : ""}${B("Install app", "install", null, "btn", "download")}${B("Sign out", "signout", null, "btn", "logout")}</div>`,
     ),
   async demo() {
+    ownerVault.clear();
     activeId = "demo";
     store.set("active", "demo");
     session = {
@@ -720,6 +722,7 @@ Object.assign(actions, {
     }
     if (!campuses.some((c) => c.id === id)) return;
     if (dirty && !confirm("Discard unsaved marks and switch campus?")) return;
+    ownerVault.clear();
     dirty = false;
     UI.close(true);
     activeId = id;
@@ -748,6 +751,7 @@ document.addEventListener("click", async (e) => {
   if (!x) return;
   try {
     const a = x.dataset.act;
+    if(['password','settingsTab','bankAdd','bankRemove','addFeeItem','dbForm','removeDB','schoolLinks','addStaff','assignTeacher','removeTeacher','refreshActivity'].includes(a)&&!manageAccess())throw Error('Administrator sign-in required.');
     await actions[a]?.(x.dataset.arg ? JSON.parse(x.dataset.arg) : null, x);
   } catch (err) {
     UI.toast(err.message || "Action failed.", true);

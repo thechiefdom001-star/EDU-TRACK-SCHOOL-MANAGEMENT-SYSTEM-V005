@@ -301,6 +301,7 @@ const Print = {
     let rules=$('#school-page-footer-rules');if(!rules){rules=document.createElement('style');rules.id='school-page-footer-rules';rules.media='print';document.head.append(rules)}
     const footerCSS=Array.from(schoolFooterText(db.settings),c=>'\\'+c.codePointAt(0).toString(16)+' ').join('');
     rules.textContent=`@page{@bottom-center{content:"${footerCSS}";width:100%;font:8pt/1.3 Arial,sans-serif;color:#384658;white-space:pre-wrap;text-align:center;vertical-align:top;margin-top:3mm;padding-top:1.3mm;border-top:.25mm solid #87919d;}}`;
+    if($('.kcse-cover',root))rules.textContent+=`@page{@bottom-right{content:counter(page) " / " counter(pages);font:8pt Arial;text-align:right;}}`;
     if(!rules.sheet?.cssRules[0]?.cssRules?.length){root.insertAdjacentHTML('afterbegin',Print.footer());root.firstElementChild.classList.add('a4-running-footer');root.firstElementChild.style.bottom='0'}
     await prepareDiagramPrint(root);
     await Promise.all($$("img", root).map(img => img.decode ? img.decode().catch(() => {}) : undefined));

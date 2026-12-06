@@ -1,6 +1,6 @@
 /* Public shell only. API records, credentials and session tokens are never cached. */
 const SCOPE = new URL(self.registration.scope).pathname;
-const CACHE = 'edutrack-' + SCOPE + '-v1.0.13';
+const CACHE = 'edutrack-' + SCOPE + '-v1.0.14';
 const SHELL = ['./', './index.html', './manifest.json', './favicon.svg', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => event.waitUntil((async () => {
   const cache = await caches.open(CACHE);
@@ -39,6 +39,7 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (req.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(SCOPE)) return;
+  if(['Code.gs','EduTrack.zip','README.md'].some(f=>url.pathname===SCOPE+f)){event.respondWith(new Response('Not found',{status:404,headers:{'Cache-Control':'no-store'}}));return;}
   if (url.searchParams.has('brand') && ['manifest.json','icon-192.png','icon-512.png'].some(p => url.pathname === SCOPE+p)) {
     event.respondWith((async () => await caches.match(req,{cacheName:'edu-public-logos:'+SCOPE}) || await fetch(req))());
     return;

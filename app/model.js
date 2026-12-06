@@ -99,7 +99,7 @@ function checkAssignments(rows,db){
     const key=JSON.stringify(a);if(!seen.has(key)){result.push(a);seen.add(key)}
   }return result;
 }
-function allowStaffWrite(role,action){return role==='Admin'||(role==='Teacher'&&['saveMarks','deleteMarks','saveExam','deleteExam'].includes(action))||(role===CLERK&&['savePayment','savePayslip','deletePayslip','generatePayslips'].includes(action))}
+function allowStaffWrite(role,action){return role==='Admin'||(role==='Teacher'&&['saveMarks','deleteMarks','saveExam','deleteExam','saveScheme'].includes(action))||(role===CLERK&&['savePayment','savePayslip','deletePayslip','generatePayslips'].includes(action))}
 function checkTeacherMarks(db,assignments,action,p){
   insist(['saveMarks','deleteMarks'].includes(action)&&Array.isArray(p.rows)&&p.rows.length>0,'Teacher access is limited to assigned results.');
   const students=new Map(db.students.map(s=>[s.id,s]));

@@ -1,15 +1,22 @@
 """Finite browser integration tests on an ephemeral loopback static origin."""
-import contextlib, threading, json, pathlib, os, sys
+import contextlib, threading, json, pathlib, os, sys, re
+from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
 class Handler(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
-server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory='dist'))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url='http://127.0.0.1:'+str(server.server_port)+'/index.html'
 with sync_playwright() as p:
  browser=p.chromium.launch(args=['--no-sandbox']);ctx=browser.new_context(viewport={'width':1440,'height':900});pg=ctx.new_page();errors=[];pg.on('pageerror',lambda e:errors.append(str(e)));pg.on('dialog',lambda d:d.accept());pg.goto(url);pg.wait_for_selector('.hero');pg.evaluate('document.fonts.ready');
  print('Dashboard loaded:',pg.title(),flush=True)
+ assert pg.locator('nav [data-arg=\'"settings"\']').count()==0
+ assert pg.locator('nav [data-arg=\'"databases"\']').count()==0
+ def owner_login():
+  if not pg.locator('#loginform').count():pg.evaluate('Auth.logout()')
+  note=pathlib.Path('README.md').read_text();pg.locator('#loginform [name=role]').select_option('Super Admin');pg.locator('#loginform [name=username]').fill(re.search(r'^Owner username: (.+)$',note,re.M)[1]);pg.locator('#loginform [name=password]').fill(re.search(r'^Owner password: (.+)$',note,re.M)[1]);pg.get_by_role('button',name='Sign in',exact=True).click();pg.get_by_role('heading',name='Private release files').wait_for();pg.evaluate('UI.go("dashboard")')
+ owner_login();print('Demo restrictions and owner authorization passed',flush=True)
  for page in ['students','subjects','marks','marklists','analysis','reports','fees','collection','reminders','timetable','calendar','performance','settings','databases','transition','users','dashboard']:
   pg.locator('nav .navlink[data-arg=\'"'+page+'"\']').click();assert pg.locator('#workspace h1').is_visible(),page
  print('17 modules opened',flush=True)
@@ -19,7 +26,7 @@ with sync_playwright() as p:
  pg.evaluate('UI.go("collection")');pg.get_by_role('button',name='Collect payment',exact=True).click();f=pg.locator('#dialog-form');f.locator('[name=amount]').fill('1250');f.locator('[name=ref]').fill('TEST-PAY-001');f.locator('button[type=submit]').click();pg.get_by_role('heading',name='Payment receipt',exact=True).wait_for();assert pg.locator('.dialog-body').inner_text().find('1,250')>=0;pg.get_by_role('button',name='Close dialog').click();print('Payment and printable receipt passed',flush=True)
  pg.evaluate('UI.go("calendar")');pg.get_by_role('button',name='Add event',exact=True).click();f=pg.locator('#dialog-form');f.locator('[name=title]').fill('Science exhibition test');f.locator('button[type=submit]').click();pg.wait_for_selector('.modal-back',state='detached');assert pg.evaluate('db.events.some(e=>e.title==="Science exhibition test")');print('Calendar create passed',flush=True)
  pg.evaluate('UI.go("transition")');pg.get_by_role('button',name='Assign pathway',exact=True).first.click();f=pg.locator('#dialog-form');f.locator('[name=pathway]').select_option('Social Sciences');f.locator('[name=track]').select_option('Languages & Literature');f.locator('button[type=submit]').click();pg.wait_for_selector('.modal-back',state='detached');assert pg.evaluate('db.students.find(s=>s.admission==="TEST-2026").grade')=='Grade 10';print('Senior pathway and fee mapping passed',flush=True)
- pg.evaluate('UI.go("settings")');pg.locator('#settings-form [name=school]').fill('Greenfield Test Academy');pg.get_by_role('button',name='Save settings').click();pg.evaluate('UI.go("dashboard")');assert 'Greenfield Test Academy' in pg.locator('.hero p').inner_text();pg.reload();pg.wait_for_selector('.hero');assert 'Greenfield Test Academy' in pg.locator('.hero p').inner_text();print('Settings persistence passed',flush=True)
+ pg.evaluate('UI.go("settings")');pg.locator('#settings-form [name=school]').fill('Greenfield Test Academy');pg.get_by_role('button',name='Save settings').click();pg.evaluate('UI.go("dashboard")');assert 'Greenfield Test Academy' in pg.locator('.hero p').inner_text();pg.reload();pg.wait_for_selector('#loginform');owner_login();assert 'Greenfield Test Academy' in pg.locator('.hero p').inner_text();print('Settings persistence and owner reauthentication passed',flush=True)
  pg.evaluate('UI.go("databases")');pg.get_by_role('button',name='Add database').click();f=pg.locator('#dialog-form');f.locator('[name=name]').fill('Branch B');f.locator('[name=url]').fill('https://script.google.com/macros/s/TESTDEPLOYMENT/exec');f.locator('button[type=submit]').click();pg.wait_for_selector('.modal-back',state='detached');assert 'Branch B' in pg.locator('#campus-switch').inner_text();print('Campus registry passed',flush=True)
  pg.evaluate('UI.go("dashboard")');pg.get_by_role('button',name='Toggle dark mode').click();assert pg.locator('body').get_attribute('class')=='dark';pg.get_by_role('button',name='Toggle dark mode').click();print('Dark mode passed',flush=True)
  pg.evaluate('Auth.logout()');pg.locator('#loginform [name=role]').select_option('Parent');pg.locator('#loginform [name=username]').fill('amara mwangi');pg.locator('#loginform [name=password]').fill('GA-1001');pg.get_by_role('button',name='Sign in',exact=True).click();pg.wait_for_selector('.hero');assert pg.evaluate('db.students.length')==1;assert pg.locator('nav [data-arg=\'"settings"\']').count()==0;assert pg.locator('nav [data-arg=\'"timetable"\']').count()==0;print('Read-only parent session passed',flush=True)

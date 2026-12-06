@@ -72,9 +72,21 @@ function employeeChange(d,action,p){
 }
 function examChange(d,action,p){
   if (!d.exams) d.exams = [];
+  const previous=d.exams.find(x=>x.id===p.id);
+  if(action==='saveScheme'){
+    insist(previous,'Paper not found.');insist(+p.revision===(previous.revision||0)&&+p.expected===(previous.scheme?.version||0),'Paper or scheme changed. Reopen it before saving.');
+    insist(['draft','posted'].includes(p.state)&&Array.isArray(p.rows)&&p.rows.length>0&&p.rows.length<=150,'Enter a valid scheme.');const qs=previous.questionItems||[],ids=new Set();
+    if(qs.length)insist(p.rows.length===qs.length,'Include every question.');
+    const rows=p.rows.map((r,i)=>{const qid=text(r.qid,80),marks=+r.marks,answer=text(r.answer,5000),allocation=text(r.allocation,3000);insist(/^[\w-]{1,80}$/.test(qid)&&!ids.has(qid)&&Number.isInteger(marks)&&marks>=1&&marks<=100,'Invalid question reference or marks.');ids.add(qid);if(qs.length)insist(qid===(qs[i].qid||'q'+i)&&marks===(qs[i].maxMarks||1),'Scheme must match the saved paper.');if(p.state==='posted')insist(answer&&allocation,'Complete the answer and mark allocation for question '+(i+1)+' before posting.');return {qid,marks,answer,allocation}});
+    if(!qs.length&&previous.totalMarks&&p.state==='posted')insist(rows.reduce((a,r)=>a+r.marks,0)===previous.totalMarks,'Scheme total must equal the paper’s total marks.');
+    const record={...previous,scheme:{state:p.state,rows,author:text(p.author||'Teaching staff'),updated:new Date().toISOString(),version:(previous.scheme?.version||0)+1}};insist(JSON.stringify(record).length<=1850000,'Reduce the size of the paper or scheme.');mergeRow(d.exams,record);return ['exams'];
+  }
   if(action==='deleteExam'){insist(d.exams.some(x=>x.id===p.id),'Exam paper not found.');d.exams=d.exams.filter(x=>x.id!==p.id);return ['exams']}
   const r={};for(const k of ['id','title','grade','subject','pathway','description','date','time','instructions','questions','fileName','mode'])r[k]=text(p[k],k==='questions'?60000:k==='instructions'||k==='description'?3000:180);
   r.duration=+p.duration;r.term=+p.term;r.year=+p.year;r.attachment=String(p.attachment||'');
+  r.paperStyle=p.paperStyle==='kcse'?'kcse':'standard';r.paperCode=text(p.paperCode,35);r.paperNo=Number(p.paperNo||1);r.totalMarks=Number(p.totalMarks||0);r.revision=(previous?.revision||0)+1;
+  insist(Number.isInteger(r.paperNo)&&r.paperNo>=1&&r.paperNo<=9&&Number.isInteger(r.totalMarks)&&r.totalMarks>=0&&r.totalMarks<=15000,'Invalid paper number or marks.');
+  if(previous?.scheme)r.scheme={...previous.scheme,state:'draft'};
   r.columns=r.mode==='write'?Number(p.columns??1):1;insist([1,2].includes(r.columns),'Select one or two paper columns.');r.columnRule=r.columns===2&&p.columnRule===true;
   insist(/^[\w-]{1,80}$/.test(r.id)&&r.title.length>1,'Give the exam paper a title.');
   insist(subjectFits(d.subjects.find(s=>s.id===r.subject),r.grade,r.pathway,d.settings),'Choose a valid class, pathway and subject.');
@@ -87,7 +99,8 @@ function examChange(d,action,p){
       r.questionItems=p.questionItems.map((q,i)=>{insist(q&&['Multiple choice','Short answer','Paragraph'].includes(q.type),'Invalid question type.');
         const prompt=text(q.prompt,6000);insist(prompt,'Enter the prompt for question '+(i+1)+'.');let options=[];
         if(q.type==='Multiple choice'){insist(Array.isArray(q.options)&&q.options.length>=2&&q.options.length<=8,'Question '+(i+1)+' needs 2–8 choices.');options=q.options.map(v=>text(v,800));insist(options.every(Boolean)&&new Set(options.map(v=>v.toLowerCase())).size===options.length,'Give each choice a distinct, non-empty answer.');}
-        const item={type:q.type,prompt,options};if(q.diagram)item.diagram=validatedDiagram(q.diagram);return item;});
+        const item={type:q.type,prompt,options,qid:text(q.qid||'q'+i,80),maxMarks:Number(q.maxMarks??1),section:text(q.section||'A',1)};insist(/^[\w-]{1,80}$/.test(item.qid)&&Number.isInteger(item.maxMarks)&&item.maxMarks>=1&&item.maxMarks<=100&&['A','B','C','D'].includes(item.section),'Invalid question ID, marks or section.');if(q.diagram)item.diagram=validatedDiagram(q.diagram);if(q.graph)item.graph=checkedGraph(q.graph);return item;});
+      insist(new Set(r.questionItems.map(q=>q.qid)).size===r.questionItems.length,'Duplicate question IDs.');r.totalMarks=r.questionItems.reduce((a,q)=>a+q.maxMarks,0);
       r.questions=r.questionItems.map((q,i)=>`${i+1}. ${q.prompt}${q.options.map((v,j)=>'\n'+String.fromCharCode(65+j)+'. '+v).join('')}`).join('\n\n');insist(r.questions.length<=60000,'Question paper exceeds 60,000 characters.');
     }
     insist(r.mode==='write'&&r.questions,'Write the questions or upload a paper.');r.attachment='';r.fileName='';
@@ -108,5 +121,6 @@ function validatedDiagram(d){
   insist(Number.isFinite(layout.width)&&layout.width>=20&&layout.width<=100&&Number.isFinite(layout.left)&&layout.left>=0&&layout.left+layout.width<=100.00001&&Number.isFinite(layout.top)&&layout.top>=0&&layout.top<=40&&['beforePrompt','afterPrompt','afterAnswer'].includes(layout.placement),'Figure position or size is outside the column.');
   return {image:d.image,width:d.width,height:d.height,caption:text(d.caption,160),marks,layout,paperMargin,strokes};
 }
+function checkedGraph(input){const g={kind:input.kind};insist(['blank','quadratic'].includes(g.kind),'Select a graph sheet type.');for(const k of ['a','b','c','xMin','xMax','xStep','yMin','yMax','yStep','minor']){g[k]=Number(input[k]);insist(Number.isFinite(g[k])&&Math.abs(g[k])<=10000,'Invalid graph setting: '+k)}insist(g.kind!=='quadratic'||g.a!==0,'A quadratic requires a nonzero coefficient a.');insist([2,5,10].includes(g.minor),'Invalid grid subdivisions.');for(const axis of ['x','y']){const step=g[axis+'Step'],n=(g[axis+'Max']-g[axis+'Min'])/step;insist(step>0&&n>=2&&n<=24&&Math.abs(Math.round(n)-n)<1e-7,'Choose 2–24 whole major divisions on the '+axis+' axis.')}return g}
 function teacherExamAllowed(assignments,exam){return !!exam && assignments.some(a=>a.grade===exam.grade&&a.subject===exam.subject&&(a.pathway||'')===(exam.pathway||''))}
-function checkExamWrite(d,assignments,action,p){const old=(d.exams||[]).find(x=>x.id===p.id);insist((!old||teacherExamAllowed(assignments,old))&&(action==='deleteExam'?!!old:teacherExamAllowed(assignments,p)),'This exam is outside your teaching assignments.');}
+function checkExamWrite(d,assignments,action,p){const old=(d.exams||[]).find(x=>x.id===p.id);insist((!old||teacherExamAllowed(assignments,old))&&(['deleteExam','saveScheme'].includes(action)?!!old:teacherExamAllowed(assignments,p)),'This exam is outside your teaching assignments.');}
