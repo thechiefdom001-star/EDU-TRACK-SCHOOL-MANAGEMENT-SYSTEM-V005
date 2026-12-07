@@ -48,6 +48,7 @@ const App = () => {
         console.log('[App] Loading data from localStorage - Students:', currentData.students?.length || 0, 'Assessments:', currentData.assessments?.length || 0);
         // Always load data, even if students array is empty
         setData(currentData);
+        window.dispatchEvent(new CustomEvent('edutrack:settings-updated', { detail: currentData.settings }));
         
         // Expose sync to window for components
         window.googleSync = googleSheetSync;
@@ -294,6 +295,7 @@ const App = () => {
         }
         // Only save after initial mount when data actually changes
         Storage.save(data);
+        window.dispatchEvent(new CustomEvent('edutrack:settings-updated', { detail: data.settings }));
     }, [data]);
 
     // Track data changes for debugging
@@ -981,7 +983,7 @@ const App = () => {
         e.preventDefault();
         const normalizedUsername = loginUsername.trim().toLowerCase();
 
-        if (normalizedUsername === 'admin' && loginPassword === 'admin002') {
+        if (normalizedUsername === 'skyview' && loginPassword === 'skyviewschool') {
             setIsAdmin(true);
             localStorage.setItem('et_is_admin', 'true');
             localStorage.setItem('et_login_username', normalizedUsername);

@@ -5,13 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="theme-color" content="#2563eb">
-    <meta name="description" content="Covenant Noor Academy school management application">
+    <meta name="description" content="School management application">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-title" content="Covenant Noor">
+    <meta name="apple-mobile-web-app-title" content="School Manager">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="apple-touch-icon" href="./icons/icon-192.png">
-    <title>Covenant Noor Academy</title>
+    <title>School Manager</title>
     <script>
         const originalWarn = console.warn;
         console.warn = function (...args) {
@@ -530,6 +530,18 @@
             color: #475569;
         }
 
+        .pwa-install-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pwa-install-brand img {
+            width: 28px;
+            height: 28px;
+            object-fit: contain;
+        }
+
         .pwa-install-close {
             float: right;
             border: 0;
@@ -547,7 +559,10 @@
     <div id="pwa-install" class="pwa-install-shell">
         <section id="pwa-install-help" class="pwa-install-help" role="status" aria-live="polite" hidden>
             <button id="pwa-install-close" class="pwa-install-close" type="button" aria-label="Close install instructions">&times;</button>
-            <strong>Install Covenant Noor Academy</strong>
+            <strong class="pwa-install-brand">
+                <img id="pwa-install-school-logo" alt="" hidden>
+                <span id="pwa-install-school-name">School Manager</span>
+            </strong>
             <p id="pwa-install-message"></p>
         </section>
         <button id="pwa-install-button" class="pwa-install-button" type="button">

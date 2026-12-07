@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Covenant Noor Academy",
-  "short_name": "Covenant Noor",
-  "description": "Covenant Noor Academy school management application",
+  "name": "School Manager",
+  "short_name": "School Manager",
+  "description": "School management application",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
